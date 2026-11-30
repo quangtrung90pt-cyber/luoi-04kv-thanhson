@@ -706,6 +706,8 @@ details summary{cursor:pointer;color:var(--b);margin:6px 0}
  <div id=mapSide>
   <div class=row><input type=text id=mSearch placeholder="Tìm TBA, xã hoặc 'Võ Miếu 1: 1.5'" style="flex:1"><select id=colorBy><option value=lo>Màu theo lộ</option><option value=wire>Màu theo dây</option></select></div><div id=mRes></div>
   <div class=row><button id=btnGps onclick="gpsToggle()">▶ Bắt đầu theo dõi</button><button id=btnFollow class=on onclick="gpsCenter()" title="Bản đồ đi theo vị trí">🎯 Bám theo</button><button class=g onclick="gpsMark()">🚩 Đánh dấu</button></div>
+  <div class=row><button id=btnWhere onclick="whereAmI()" style="background:#e65100;flex:1;font-size:15px;padding:9px">📍 Tôi đang ở cột nào?</button></div>
+  <div id=whereBox class=card style="display:none;margin:4px 0;padding:8px"></div>
   <div id=gpsInfo class=small>Bấm "Bắt đầu theo dõi" để hiện vị trí, cột gần nhất và ghi vết đường đi.</div>
   <details><summary>Tuỳ chọn GPS & vết đi</summary>
    <div class=row>Báo khi tới cột trong <input type=number id=nearThr value=15 style="width:55px"> m <label><input type=checkbox id=chkAlert checked> rung/kêu</label></div>
@@ -1024,6 +1026,49 @@ function onPos(pos){
 }
 let actx=null; function beep(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=880; o.connect(g); g.connect(actx.destination); g.gain.value=.15; o.start(); o.stop(actx.currentTime+.25);}catch(e){} }
 function toast(s){ const t=$('#toast'); t.textContent=s; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',4000); }
+
+/* ---------- Xác minh: tôi đang đứng gần cột nào ---------- */
+let whereLay=null, whereBusy=false;
+function whereAmI(){
+  if(whereBusy) return; if(!('geolocation' in navigator)) return alert('Thiết bị không hỗ trợ định vị.');
+  whereBusy=true; const btn=$('#btnWhere'); btn.disabled=true; const box=$('#whereBox'); box.style.display='block';
+  let best=null,cnt=0; const t0=Date.now(), MAXMS=10000, GOOD=5;
+  box.innerHTML='<b>Đang đo vị trí…</b> đứng yên tại chân cột trong vài giây.';
+  const finish=()=>{ navigator.geolocation.clearWatch(wid); clearInterval(tick); whereBusy=false; btn.disabled=false; btn.textContent='📍 Tôi đang ở cột nào?';
+    if(!best){ box.innerHTML='<span class=bad>Không lấy được vị trí. Hãy bật GPS, cho phép quyền vị trí và thử lại ở nơi thoáng.</span>'; return; } showWhere(best,cnt); };
+  const wid=navigator.geolocation.watchPosition(p=>{ cnt++; if(!best||p.coords.accuracy<best.coords.accuracy) best=p;
+      box.innerHTML=`<b>Đang đo vị trí…</b> lần ${cnt}, sai số tốt nhất ±${fm(best.coords.accuracy)} m`;
+      if(best.coords.accuracy<=GOOD&&cnt>=3) finish(); },
+    e=>{ if(!best){ finish(); } },{enableHighAccuracy:true,maximumAge:0,timeout:MAXMS});
+  const tick=setInterval(()=>{ const left=Math.ceil((MAXMS-(Date.now()-t0))/1000); btn.textContent=`⏳ Đang đo… ${left}s`; if(Date.now()-t0>=MAXMS) finish(); },500);
+}
+function showWhere(pos,cnt){
+  const {latitude:la,longitude:lo,accuracy:acc}=pos.coords; window._gps={la,lo,acc,t:pos.timestamp};
+  const nb=nearest(la,lo,5); const box=$('#whereBox');
+  if(whereLay) map.removeLayer(whereLay); whereLay=L.layerGroup().addTo(map);
+  L.circle([la,lo],{radius:acc,color:'#ff6d00',weight:1,fillOpacity:.15}).addTo(whereLay);
+  L.circleMarker([la,lo],{radius:8,color:'#fff',weight:3,fillColor:'#ff6d00',fillOpacity:1}).addTo(whereLay);
+  if(!nb.length){ box.innerHTML='Không có cột nào trong dữ liệu.'; return; }
+  const P=nb.map(n=>{const st=DB.stations[n.it[2]];return {d:n.d,st,p:st.byName[n.it[3]]};});
+  const a=P[0], b=P[1]; const lim=Math.max(acc,5);
+  let verdict,cls;
+  if(a.d<=Math.max(8,acc)) { verdict=`Bạn đang đứng <b>tại cột ${esc(a.p.name)}</b> – TBA ${esc(a.st.ten)}`; cls='ok'; }
+  else if(a.d<=30) { verdict=`Bạn đang ở <b>gần cột ${esc(a.p.name)}</b> – TBA ${esc(a.st.ten)} (chưa đứng sát chân cột)`; cls=''; }
+  else { verdict=`Không có cột nào trong bán kính 30 m. Cột gần nhất là <b>${esc(a.p.name)}</b> – TBA ${esc(a.st.ten)}`; cls='bad'; }
+  let warn='';
+  if(b&&b.d-a.d<lim&&a.d<=30) warn=`<div class=bad>⚠ Cột ${esc(b.p.name)} (TBA ${esc(b.st.ten)}) cũng chỉ cách ${fm(b.d,1)} m – sai số GPS ±${fm(acc)} m nên chưa phân biệt chắc chắn được 2 cột này. Kiểm tra biển số cột.</div>`;
+  if(acc>15) warn+=`<div class=bad>⚠ Sai số GPS lớn (±${fm(acc)} m). Ra chỗ thoáng, bật chế độ vị trí chính xác cao rồi đo lại.</div>`;
+  P.forEach((x,i)=>{ L.polyline([[la,lo],[x.p.lat,x.p.lon]],{color:i?'#ffb74d':'#ff6d00',weight:i?1.5:3,dashArray:i?'3 5':null}).addTo(whereLay);
+    if(i===0) L.circleMarker([x.p.lat,x.p.lon],{radius:11,color:'#ff6d00',weight:3,fill:false}).addTo(whereLay); });
+  box.innerHTML=`<div class="${cls}" style="font-size:15px">${verdict}</div>
+   <div class=small>Cách <b>${fm(a.d,1)} m</b> về hướng ${dirName(bearing(la,lo,a.p.lat,a.p.lon))} · lộ ${a.p.los.join(',')} · dây ${esc(a.p.wire)} · khoảng cột ${fm(a.p.len,1)} m<br>Vị trí đo: ${la.toFixed(6)}, ${lo.toFixed(6)} · sai số ±${fm(acc)} m · ${cnt} lần đo</div>${warn}
+   <table class=t style="margin-top:6px"><tr><th>Cột</th><th>TBA</th><th>Cách (m)</th><th></th></tr>${P.map(x=>`<tr><td><b>${esc(x.p.name)}</b></td><td>${esc(x.st.ten)}</td><td class=r>${fm(x.d,1)}</td><td><button class=sm onclick="zoomPole('${x.st.id}','${x.p.name}')">Xem</button></td></tr>`).join('')}</table>
+   <div class=pbtn><button onclick="gpsAssign('${a.st.id}','${a.p.name}')">📍 Gán vị trí này cho cột ${esc(a.p.name)}</button><button onclick="whereMark('${esc(a.st.ten)}','${a.p.name}',${a.d.toFixed(1)})">🚩 Ghi chú tại đây</button><button onclick="whereClear()">✕ Ẩn</button></div>`;
+  map.fitBounds(L.latLngBounds([[la,lo],[a.p.lat,a.p.lon]]).pad(1.5),{maxZoom:20});
+  try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}
+}
+function whereMark(){ gpsMark(); }
+function whereClear(){ if(whereLay){map.removeLayer(whereLay);whereLay=null;} $('#whereBox').style.display='none'; }
 function gpsCenter(){ gpsFollow=!gpsFollow; $('#btnFollow').classList.toggle('on',gpsFollow); if(gpsFollow&&window._gps) map.setView([_gps.la,_gps.lo],Math.max(map.getZoom(),17)); }
 function gpsMark(){ if(!window._gps) return alert('Chưa có vị trí GPS.'); const note=prompt('Ghi chú cho điểm đánh dấu (VD: cột nghiêng, dây võng, vướng cây…):'); if(note==null) return;
   const nb=nearest(_gps.la,_gps.lo,1)[0]; const st=nb?DB.stations[nb.it[2]]:null;
