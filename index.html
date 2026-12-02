@@ -682,6 +682,7 @@ button.g{background:#fff;color:var(--b);border:1px solid var(--b)}select,input[t
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px;margin:8px 0}
 #p_map{padding:0;max-width:none}#mapWrap{position:relative;height:calc(100vh - 96px)}#map{position:absolute;inset:0}
 #mapSide{position:absolute;z-index:999;top:10px;left:54px;width:min(380px,calc(100% - 70px));background:#fffffff2;border-radius:8px;box-shadow:0 2px 10px #0004;padding:8px;max-height:calc(100% - 20px);overflow:auto}
+#mapMini{position:absolute;z-index:999;top:10px;left:54px;display:flex;gap:6px}#mapMini button{box-shadow:0 2px 8px #0004;padding:8px 12px}
 #mRes div{padding:4px;border-bottom:1px solid #eee;cursor:pointer}#mRes div:hover{background:var(--b2)}
 #btnGps.rec{background:#c62828}#btnFollow.on{background:#2e7d32}
 .near{display:flex;gap:10px;align-items:center;background:#e3f2fd;border-radius:6px;padding:6px;margin:6px 0}.arrow{font-size:30px;color:#1565c0;display:inline-block;transform-origin:50% 50%}
@@ -703,7 +704,9 @@ details summary{cursor:pointer;color:var(--b);margin:6px 0}
  <div><h3>Danh sách TBA <input type=text id=fTong placeholder="Tìm TBA / mã trạm…"></h3><table class=t id=tTba></table></div></div></section>
 
 <section class=pane id=p_map style="display:none"><div id=mapWrap><div id=map></div>
+ <div id=mapMini style="display:none"><button onclick="sidePanel(true)" title="Mở bảng công cụ">☰ Công cụ</button><button onclick="sidePanel(true);whereAmI()" title="Tôi đang ở cột nào?" style="background:#e65100">📍 Cột nào?</button></div>
  <div id=mapSide>
+  <div style="display:flex;justify-content:flex-end;margin:-2px 0 4px"><button class=sm onclick="sidePanel(false)" title="Ẩn bảng công cụ">✕ Ẩn bảng</button></div>
   <div class=row><input type=text id=mSearch placeholder="Tìm TBA, xã hoặc 'Võ Miếu 1: 1.5'" style="flex:1"><select id=colorBy><option value=lo>Màu theo lộ</option><option value=wire>Màu theo dây</option></select></div><div id=mRes></div>
   <div class=row><button id=btnGps onclick="gpsToggle()">▶ Bắt đầu theo dõi</button><button id=btnFollow class=on onclick="gpsCenter()" title="Bản đồ đi theo vị trí">🎯 Bám theo</button><button class=g onclick="gpsMark()">🚩 Đánh dấu</button></div>
   <div class=row><button id=btnWhere onclick="whereAmI()" style="background:#e65100;flex:1;font-size:15px;padding:9px">📍 Tôi đang ở cột nào?</button></div>
@@ -1069,6 +1072,7 @@ function showWhere(pos,cnt){
 }
 function whereMark(){ gpsMark(); }
 function whereClear(){ if(whereLay){map.removeLayer(whereLay);whereLay=null;} $('#whereBox').style.display='none'; }
+function sidePanel(show){ $('#mapSide').style.display=show?'':'none'; $('#mapMini').style.display=show?'none':'flex'; try{localStorage.setItem(LS_KEY+'_side',show?'1':'0');}catch(e){} }
 function gpsCenter(){ gpsFollow=!gpsFollow; $('#btnFollow').classList.toggle('on',gpsFollow); if(gpsFollow&&window._gps) map.setView([_gps.la,_gps.lo],Math.max(map.getZoom(),17)); }
 function gpsMark(){ if(!window._gps) return alert('Chưa có vị trí GPS.'); const note=prompt('Ghi chú cho điểm đánh dấu (VD: cột nghiêng, dây võng, vướng cây…):'); if(note==null) return;
   const nb=nearest(_gps.la,_gps.lo,1)[0]; const st=nb?DB.stations[nb.it[2]]:null;
@@ -1241,6 +1245,7 @@ function saveHTML(){ // nhúng dữ liệu hiện tại vào file
 window.addEventListener('load',()=>{
   loadDB(); if(!DB.marks&&EMBED.marks) DB.marks=EMBED.marks; initMap(); drawMarks(); drawTL();
   $$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t)); showTab('tong');
+  try{ if(localStorage.getItem(LS_KEY+'_side')==='0') sidePanel(false); }catch(e){}
   $('#selTBA').onchange=e=>{curTBA=e.target.value;$('#selLo').value='';renderTBA();}; $('#selLo').onchange=renderTBA; $('#fCot').oninput=renderTBA; $('#fTong').oninput=renderTong; $('#fXa').onchange=renderTong; $('#tlXa').onchange=renderTL;
   $('#limLen').onchange=()=>{mapDrawn=false; renderTong();}; $('#colorBy').onchange=e=>{colorBy=e.target.value; drawMap();};
   $('#chkPole').onchange=e=>{e.target.checked?map.addLayer(layPole):map.removeLayer(layPole);};
