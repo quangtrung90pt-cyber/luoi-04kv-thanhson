@@ -703,6 +703,7 @@ button.g{background:#fff;color:var(--b);border:1px solid var(--b)}select,input[t
 #toolBar{display:none;position:fixed;z-index:2500;left:50%;transform:translateX(-50%);bottom:14px;background:#263238;color:#fff;border-radius:10px;padding:8px 12px;gap:8px;align-items:center;box-shadow:0 3px 12px #0008;max-width:96vw;font-size:14px}#toolBar button{white-space:nowrap}
 #map.toolOn{cursor:crosshair}.tbaBox.plan{background:#fff3e0;color:#e65100;border:2px dashed #e65100}#toolBox summary{cursor:pointer;margin:6px 0}
 .compass a{display:flex!important;align-items:center;justify-content:center;font-size:16px;flex-direction:column;line-height:1}.compass #cmpN{height:42px!important;color:#c62828;font-weight:700}.compass #cmpN small{font-size:9px;color:#333}#cmpA{display:inline-block;transition:transform .2s}
+header{flex-wrap:nowrap!important}header .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header h1{white-space:nowrap}@media(max-width:1350px){header .s{display:none}}@media(max-width:1000px){.bt{display:none}}
 .pbtn{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}.pbtn button,.pbtn a{font-size:12px;padding:3px 6px;background:#eef3fa;color:#123;border:1px solid var(--bd);border-radius:4px;text-decoration:none}
 #toast{display:none;position:fixed;z-index:3000;left:50%;bottom:96px;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 2px 10px #0006;max-width:90%}
 details summary{cursor:pointer;color:var(--b);margin:6px 0}
@@ -840,6 +841,7 @@ function loadDB(){
   if(!DB.wires||!DB.wires.length) DB.wires=EMBED.wires;
   if(!DB.tl) DB.tl=EMBED.tl||[];
   if(!DB.pw&&EMBED.pw) DB.pw=EMBED.pw;
+  if(!DB.rc&&EMBED.rc) DB.rc=EMBED.rc;
   try{HIS=JSON.parse(localStorage.getItem(LS_HIS)||'[]');}catch(e){HIS=[];}
   if(EMBED.his&&EMBED.his.length){ const key=h=>h.t+'|'+h.cot+'|'+h.field; const seen=new Set(HIS.map(key)); EMBED.his.forEach(h=>{ if(!seen.has(key(h))) HIS.push(h); }); HIS.sort((a,b)=>a.t<b.t?-1:1); }
   DB.stations.forEach(buildTopo); reindex();
@@ -954,8 +956,8 @@ function renderTong(){
 let MV=null, layMV=null, mvIdx=[];
 const MV_COL={'371':'#ff1744','372':'#ff9100','373':'#ffea00','374':'#00e676','377':'#00b0ff','472':'#d500f9','473':'#f50057','474':'#76ff03','476':'#18ffff','478':'#ffc400'};
 const mvColor=lo=>MV_COL[(lo||'').split('-')[0]]||'#ffffff';
-function initMV(){ MV=null; try{ const t=localStorage.getItem(LS_KEY+'_mv'); if(t){ const o=JSON.parse(t); if(o.v===(EMBED.mv&&EMBED.mv.v)) MV=o; } }catch(e){} if(!MV) MV=EMBED.mv||{p:[],s:[]}; mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]).filter(x=>x[0]!=null); }
-function saveMV(){ try{ localStorage.setItem(LS_KEY+'_mv',JSON.stringify({v:MV.v,p:MV.p,s:MV.s})); }catch(e){ alert('Không lưu được dữ liệu trung thế vào trình duyệt.'); } mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]).filter(x=>x[0]!=null); }
+function initMV(){ MV=null; try{ const t=localStorage.getItem(LS_KEY+'_mv'); if(t){ const o=JSON.parse(t); if(o.v===(EMBED.mv&&EMBED.mv.v)) MV=o; } }catch(e){} if(!MV) MV=EMBED.mv||{p:[],s:[]}; if(!MV.tb) MV.tb=(EMBED.mv&&EMBED.mv.tb)?JSON.parse(JSON.stringify(EMBED.mv.tb)):[]; mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]).filter(x=>x[0]!=null); }
+function saveMV(){ try{ localStorage.setItem(LS_KEY+'_mv',JSON.stringify({v:MV.v,p:MV.p,s:MV.s,tb:MV.tb||[]})); }catch(e){ alert('Không lưu được dữ liệu trung thế vào trình duyệt.'); } mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]).filter(x=>x[0]!=null); }
 function mvAfter(k){ const p=MV.p[k]; setTimeout(()=>{linkTBA();drawLinks();},0); MV.s.forEach(s=>{ if(s[0]===k||s[1]===k){ const a=MV.p[s[0]],b=MV.p[s[1]]; s[2]=Math.round(hav(a[1],a[2],b[1],b[2])*10)/10; } }); saveMV(); saveDB(); drawMV(); map.closePopup(); if($('#p_mv').style.display!=='none') renderMV(); }
 async function editMV(k){ const p=MV.p[k]; if(!(await requireEdit())) return; const los=[...new Set(MV.p.map(x=>x[3]))].sort();
   formDlg('Sửa cột trung thế '+p[0],[{k:'name',label:'Tên cột',v:p[0]},{k:'lo',label:'Lộ/nhánh (loCapDien)',v:p[3],list:los},{k:'br',label:'Nhánh theo tên',v:p[4]},{k:'lat',label:'Vĩ độ',v:p[1],type:'number'},{k:'lon',label:'Kinh độ',v:p[2],type:'number'},{k:'cao',label:'Chiều cao (m)',v:p[6]??'',type:'number'},{k:'sl',label:'Số lượng cột',v:p[7]??'',type:'number'},{k:'loai',label:'Mã loại cột',v:p[5]??'',type:'number'},{k:'ts',label:'Tài sản',v:p[8],opts:['Điện lực','Khách hàng','']},{k:'tt',label:'Trạng thái',v:p[9]?'Dự kiến':'Hiện có',opts:['Hiện có','Dự kiến']}],v=>{
@@ -964,13 +966,16 @@ async function editMV(k){ const p=MV.p[k]; if(!(await requireEdit())) return; co
     nv.forEach((x,i)=>{ if(String(p[i]??'')!==String(x??'')) logHis({ten:'Trung thế '+p[3],ma:''},p[0],lab[i],p[i]??'',x??''); });
     if((v.tt==='Dự kiến')!==!!p[9]) logHis({ten:'Trung thế '+p[3],ma:''},p[0],'Trạng thái',p[9]?'Dự kiến':'Hiện có',v.tt); if(v.tt==='Dự kiến') nv[9]=1; else MV.s.forEach(x=>{ if(x[1]===k&&x[3]===4) x[3]=3; });
     MV.p[k]=nv; mvAfter(k); toast('Đã lưu cột trung thế '+nv[0]); }); }
-function mvPopup(k){ const p=MV.p[k]; const nb=MV.s.filter(s=>s[0]===k||s[1]===k).map(s=>{const o=s[0]===k?s[1]:s[0];return `${esc(MV.p[o][0])} (${fm(s[2],0)} m)`;});
-  return `<b>⚡ Cột trung thế ${esc(p[0])}</b>${p[9]?' <span style="color:#e65100">(dự kiến)</span>':''}<br>Lộ/nhánh: <b>${esc(p[3])}</b> · ${esc(p[4])}<br>Cao ${p[6]??'?'} m · ${p[7]??'?'} cột · mã loại cột ${p[5]??'?'}<br>Tài sản: ${esc(p[8])}<br>Nối với: ${nb.join(', ')||'–'}<br>Toạ độ: ${p[1]}, ${p[2]}<div class=pbtn><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${p[1]},${p[2]}">🧭 Chỉ đường</a><button onclick="editMV(${k})">✏️ Sửa</button><button onclick="gpsAssignMV(${k})">📍 Đo GPS & dời cột</button><button onclick="dragMove('mv',${k})">✋ Kéo để dời</button><button onclick="mvJoinStart(${k})">🔗 Nối với cột khác</button><button onclick="drawStart('mv',${k})">〰 Vẽ dãy cột mới từ đây</button><button onclick="selStart();selToggle({mv:${k}})">☑ Chọn để xuất toạ độ</button><button onclick="mvDelPole(${k})">🗑 Xoá cột</button></div>`; }
+function mvPopup(k){ const p=MV.p[k]; const nb=MV.s.filter(s=>s[0]===k||s[1]===k).map(s=>{const o=s[0]===k?s[1]:s[0];return `${esc(MV.p[o][0])} (${fm(s[2],0)} m)`;}).concat((MV.tb||[]).filter(t=>t[0]===k).map(t=>{const st=stByKey(t[1]);return st?`<b>TBA ${esc(st.ten)}</b> (${fm(hav(p[1],p[2],st.lat,st.lon),0)} m)`:'';}));
+  return `<b>⚡ Cột trung thế ${esc(p[0])}</b>${p[9]?' <span style="color:#e65100">(dự kiến)</span>':''}<br>Lộ/nhánh: <b>${esc(p[3])}</b> · ${esc(p[4])}<br>Cao ${p[6]??'?'} m · ${p[7]??'?'} cột · mã loại cột ${p[5]??'?'}<br>Tài sản: ${esc(p[8])}<br>Nối với: ${nb.join(', ')||'–'}<br>Toạ độ: ${p[1]}, ${p[2]}<div class=pbtn><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${p[1]},${p[2]}">🧭 Chỉ đường</a><button onclick="editMV(${k})">✏️ Sửa</button><button onclick="gpsAssignMV(${k})">📍 Đo GPS & dời cột</button><button onclick="dragMove('mv',${k})">✋ Kéo để dời</button><button onclick="mvJoinStart(${k})">🔗 Nối với cột / TBA khác</button><button onclick="drawStart('mv',${k})">〰 Vẽ dãy cột mới từ đây</button><button onclick="selStart();selToggle({mv:${k}})">☑ Chọn để xuất toạ độ</button><button onclick="mvDelPole(${k})">🗑 Xoá cột</button></div>`; }
 function drawMV(){
   if(!layMV){ layMV=L.layerGroup(); } layMV.clearLayers(); if(!MV) return;
   MV.s.forEach((s,si)=>{ const a=MV.p[s[0]],b=MV.p[s[1]]; if(!a||!b) return; if(s[3]!==2) L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:'#000',weight:7,opacity:.35,interactive:false}).addTo(layMV);
     L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:s[3]===2?'#9e9e9e':s[3]===4?'#ff9100':mvColor(b[3]),weight:s[3]===2?3:4,opacity:.95,dashArray:s[3]===2?'2 8':s[3]===4?'10 6':(s[3]===1?'8 6':null)}).bindTooltip(`⚡ ${esc(b[3])} · ${esc(a[0])} → ${esc(b[0])} · ${fm(s[2],0)} m${s[3]===2?' · THIẾU CỘT (PMIS không có cột ở giữa)':s[3]===1?' · nối nhánh (tự động)':s[3]===3?' · nối tay':''}`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} spanPopupMV(si,e.latlng); }).addTo(layMV); });
   layMV._pts=L.layerGroup(MV.p.map((p,k)=>p[1]==null?L.layerGroup():L.circleMarker([p[1],p[2]],{radius:5,color:mvColor(p[3]),weight:3,fillColor:'#fff',fillOpacity:1}).on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{mv:k}); } if(joinFrom!=null) return mvJoinTo(k); L.popup().setLatLng([p[1],p[2]]).setContent(mvPopup(k)).openOn(map); })));
+  (MV.tb||[]).forEach((t,ti)=>{ const a=MV.p[t[0]],st=stByKey(t[1]); if(!a||a[1]==null||!st||st.lat==null) return; const d=hav(a[1],a[2],st.lat,st.lon);
+    L.polyline([[st.lat,st.lon],[a[1],a[2]]],{color:'#000',weight:7,opacity:.35,interactive:false}).addTo(layMV);
+    L.polyline([[st.lat,st.lon],[a[1],a[2]]],{color:mvColor(a[3]),weight:4,opacity:.95}).bindTooltip(`⚡ TBA ${esc(st.ten)} → ${esc(a[0])} · ${fm(d,0)} m · điểm đấu tại TBA (nối tay)`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} L.popup().setLatLng(e.latlng).setContent(`<b>Đấu nối trung thế tại TBA</b><br>TBA ${esc(st.ten)} → ${esc(a[0])}<br>Dài <b>${fm(d,1)} m</b> · lộ ${esc(a[3])}<div class=pbtn><button onclick="mvDelTB(${ti})">✂ Xoá đấu nối này</button></div>`).openOn(map); }).addTo(layMV); });
   linkTBA(); drawLinks();
   if($('#chkMV').checked) layMV.addTo(map); updMV();
 }
@@ -979,6 +984,7 @@ function toggleMV(){ if($('#chkMV').checked) layMV.addTo(map); else map.removeLa
 function mvNearest(la,lo){ let b=null,bd=1e12; for(const q of mvIdx){ const d=hav(la,lo,q[0],q[1]); if(d<bd){bd=d;b=q[2];} } return b==null?null:{k:b,d:bd}; }
 function zoomMV(k){ const p=MV.p[k]; showTab('map'); if(!$('#chkMV').checked){ $('#chkMV').checked=true; toggleMV(); } setTimeout(()=>{ map.setView([p[1],p[2]],18); L.popup().setLatLng([p[1],p[2]]).setContent(mvPopup(k)).openOn(map); },150); }
 function mvStats(){ const S={}, deg={}; MV.s.forEach(s=>{ if(s[3]===2) return; const lo=MV.p[s[1]][3]; const g=S[lo]=S[lo]||{n:0,len:0,kh:0,br:{}}; g.len+=s[2]; });
+  (MV.tb||[]).forEach(t=>{ const a=MV.p[t[0]],st=stByKey(t[1]); if(!a||a[1]==null||!st||st.lat==null) return; const g=S[a[3]]=S[a[3]]||{n:0,len:0,kh:0,br:{}}; g.len+=hav(a[1],a[2],st.lat,st.lon); });
   MV.p.forEach(p=>{ const g=S[p[3]]=S[p[3]]||{n:0,len:0,kh:0,br:{}}; g.n++; if(p[8]==='Khách hàng') g.kh++; g.br[p[4]]=(g.br[p[4]]||0)+1; }); return S; }
 function renderMV(){
   const S=mvStats(); const R={}; Object.entries(S).forEach(([lo,g])=>{ const r=lo.split('-')[0]+(lo.split('-')[1]?'-'+lo.split('-')[1]:''); const x=R[r]=R[r]||{n:0,len:0,kh:0,nh:0}; x.n+=g.n;x.len+=g.len;x.kh+=g.kh;x.nh++; });
@@ -1082,14 +1088,25 @@ async function mvInsertGPS(si){ if(!window._gps) return alert('Chưa có vị tr
 async function mvDelSpan(si){ if(!(await requireEdit())) return; const s=MV.s[si]; if(!confirm(`Xoá khoảng ${MV.p[s[0]][0]} → ${MV.p[s[1]][0]}?`)) return;
   logHis({ten:'Trung thế '+MV.p[s[1]][3],ma:''},MV.p[s[0]][0],'Xoá khoảng','→ '+MV.p[s[1]][0],''); MV.s.splice(si,1); mvAfter(s[0]); }
 let joinFrom=null;
-async function mvJoinStart(k){ if(!(await requireEdit())) return; joinFrom=k; map.closePopup(); toast('Bấm vào cột trung thế cần nối với '+MV.p[k][0]+' (Esc để huỷ)'); }
+async function mvJoinStart(k){ if(!(await requireEdit())) return; joinFrom=k; map.closePopup(); toast('Bấm vào cột trung thế hoặc TBA cần nối với '+MV.p[k][0]+' (Esc để huỷ)'); }
+const stByKey=key=>DB.stations.find(st=>stKey(st)===key);
+function mvOldLinks(a,skip){ // khoảng nối nhánh cũ của cột a → hỏi bỏ
+  const old=MV.s.map((s,i)=>[s,i]).filter(([s,i])=>(s[0]===a||s[1]===a)&&(s[3]===1||s[3]===3)&&i!==skip);
+  const rm=[]; old.forEach(([s,i])=>{ const o=s[0]===a?s[1]:s[0]; if(confirm(`Bỏ khoảng nối cũ ${MV.p[o][0]} → ${MV.p[a][0]} (${fm(s[2],0)} m, ${s[3]===1?'nối nhánh tự động':'nối tay'})?\nOK = bỏ (chuyển hẳn điểm đấu) · Huỷ = giữ lại`)){ rm.push(i); logHis({ten:'Trung thế '+MV.p[a][3],ma:''},MV.p[o][0],'Xoá khoảng','→ '+MV.p[a][0],'(chuyển điểm đấu)'); } });
+  MV.s=MV.s.filter((s,i)=>!rm.includes(i)); }
+async function mvJoinTBA(st){ const a=joinFrom; joinFrom=null; if(a==null) return; const key=stKey(st); MV.tb=MV.tb||[];
+  if(MV.tb.some(t=>t[0]===a&&t[1]===key)) return toast('Đã đấu nối sẵn'); const p=MV.p[a]; const d=hav(p[1],p[2],st.lat,st.lon);
+  if(!confirm(`Đấu nối ${p[0]} vào TBA ${st.ten} (${fm(d,0)} m)?\n(điểm đấu trung thế lấy tại TBA ${st.ten})`)) return;
+  MV.tb.push([a,key]); logHis(st,'TBA','Đấu nối trung thế tại TBA','','→ '+p[0]); mvOldLinks(a,-1); mvAfter(a); toast('Đã đấu nối '+p[0]+' vào TBA '+st.ten); }
+async function mvDelTB(ti){ if(!(await requireEdit())) return; const t=MV.tb[ti]; const st=stByKey(t[1]); if(!confirm(`Xoá đấu nối TBA ${st?st.ten:''} → ${MV.p[t[0]][0]}?`)) return;
+  if(st) logHis(st,'TBA','Xoá đấu nối trung thế tại TBA','→ '+MV.p[t[0]][0],''); MV.tb.splice(ti,1); mvAfter(t[0]); }
 function mvJoinTo(k){ const a=joinFrom; joinFrom=null; if(a==null||a===k) return; if(MV.s.some(s=>(s[0]===a&&s[1]===k)||(s[0]===k&&s[1]===a))) return toast('Hai cột đã nối sẵn');
   const d=hav(MV.p[a][1],MV.p[a][2],MV.p[k][1],MV.p[k][2]); if(!confirm(`Nối ${MV.p[a][0]} → ${MV.p[k][0]} (${fm(d,0)} m)?`)) return;
-  MV.s.push([a,k,Math.round(d*10)/10,3]); logHis({ten:'Trung thế '+MV.p[k][3],ma:''},MV.p[a][0],'Nối khoảng','','→ '+MV.p[k][0]); mvAfter(k); }
+  MV.s.push([a,k,Math.round(d*10)/10,3]); mvOldLinks(a,MV.s.length-1); logHis({ten:'Trung thế '+MV.p[k][3],ma:''},MV.p[a][0],'Nối khoảng','','→ '+MV.p[k][0]); mvAfter(k); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&joinFrom!=null){ joinFrom=null; toast('Đã huỷ nối'); } if(e.key==='Escape'&&(TOOL||DRAW)) toolEnd(); });
 async function mvDelPole(k){ if(!(await requireEdit())) return; const p=MV.p[k]; const ns=MV.s.filter(s=>s[0]===k||s[1]===k);
   if(!confirm(`Xoá cột trung thế ${p[0]}? Các khoảng nối với cột này sẽ được nối thẳng lại.`)) return;
-  const nb=ns.map(s=>s[0]===k?s[1]:s[0]); MV.s=MV.s.filter(s=>s[0]!==k&&s[1]!==k);
+  const nb=ns.map(s=>s[0]===k?s[1]:s[0]); MV.s=MV.s.filter(s=>s[0]!==k&&s[1]!==k); MV.tb=(MV.tb||[]).filter(t=>t[0]!==k);
   if(nb.length===2){ const [x,y]=nb; MV.s.push([x,y,Math.round(hav(MV.p[x][1],MV.p[x][2],MV.p[y][1],MV.p[y][2])*10)/10,0]); }
   p[1]=p[2]=null; p[0]=p[0]+' (đã xoá)'; MV.p[k]=p; logHis({ten:'Trung thế '+p[3],ma:''},p[0],'Xoá cột','',''); MV.p[k]._del=1; mvAfter(nb[0]??0); }
 // 0,4kV: chèn cột giữa khoảng (đặt tên x.nA → phần mềm tự xếp vào sau x.n)
@@ -1349,7 +1366,7 @@ function drawMap(){
       cm.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{p04:{id:st.id,nm:p.name}}); } popPole(st,p,cm); }); p._m=cm; layPole.addLayer(cm);
     });
     if(st.lat!=null){ const mk=L.marker([st.lat,st.lon],{icon:L.divIcon({className:'tbaIc',html:`<div class="tbaBox${st.plan?' plan':''}" title="TBA ${esc(st.ten)}">▲</div><div class=tbaLbl>${esc(st.ten)}</div>`,iconSize:[22,22],iconAnchor:[11,11]})});
-      mk.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{tba:st.id}); } popTBA(st,mk); }); layTBA.addLayer(mk); }
+      mk.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{tba:st.id}); } if(joinFrom!=null) return mvJoinTBA(st); popTBA(st,mk); }); layTBA.addLayer(mk); }
   });
   updVis();
 }
@@ -1514,11 +1531,23 @@ async function pwHash(pw){ const t='LD04|'+pw; try{ const b=await crypto.subtle.
 function isUnlocked(){ return Date.now()<unlockedUntil; }
 function lockUI(){ const b=$('#btnLock'); if(!b) return; const u=isUnlocked(); const sm=innerWidth<700; b.textContent=u?(sm?'🔓 Khoá':'🔓 Đang mở sửa · Khoá'):(sm?'🔒 Sửa':'🔒 Sửa dữ liệu'); b.classList.toggle('unl',u); }
 setInterval(lockUI,30000);
+function genCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r=new Uint32Array(12); try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<12;i++)r[i]=Math.floor(Math.random()*1e9);} let c=''; for(let i=0;i<12;i++){ c+=A[r[i]%A.length]; if(i%4===3&&i<11) c+='-'; } return c; }
+async function makeRecovery(){ const c=genCode(); DB.rc=await pwHash('RC|'+c.replace(/-/g,'')); saveDB(); logHis({ten:'',ma:''},'','Mã khôi phục','','tạo mã mới');
+  const m=$('#modal'); m.innerHTML=`<div class=mbox><h3>🔐 Mã khôi phục mật khẩu</h3><p>Ghi lại mã này ở nơi an toàn (sổ tay, ảnh chụp lưu riêng). Khi quên mật khẩu, dùng mã này để đặt mật khẩu mới. <b>Mã chỉ hiện một lần.</b></p><div style="font:700 24px monospace;text-align:center;background:#fff8e1;border:2px dashed #f9a825;border-radius:8px;padding:12px;letter-spacing:2px;user-select:all">${c}</div><div class=row style="justify-content:flex-end;margin-top:10px"><button class=g onclick="navigator.clipboard&&navigator.clipboard.writeText('${c}');toast('Đã chép mã')">📋 Chép</button><button id=rcOk>Tôi đã ghi lại</button></div></div>`; m.style.display='flex';
+  await new Promise(r=>{ $('#rcOk').onclick=()=>{ m.style.display='none'; r(); }; }); toast('Nhớ bấm "💾 Lưu file HTML" để file trên GitHub dùng mật khẩu và mã khôi phục mới.'); }
 async function setPassword(first){
-  const p1=await askPw(first?'Tạo mật khẩu sửa dữ liệu (ít nhất 4 ký tự)':'Mật khẩu mới (ít nhất 4 ký tự)'); if(p1==null) return false; if(p1.length<4){alert('Mật khẩu quá ngắn.');return false;}
-  const p2=await askPw('Nhập lại mật khẩu'); if(p2==null) return false; if(p1!==p2){alert('Hai lần nhập không khớp.');return false;}
-  DB.pw=await pwHash(p1); saveDB(); logHis({ten:'',ma:''},'','Mật khẩu','','đặt/đổi mật khẩu'); toast('Đã lưu mật khẩu. Bấm "💾 Lưu file HTML" để mang mật khẩu sang file đưa lên GitHub.'); return true; }
-async function changePassword(){ if(DB.pw&&!(await requireEdit())) return; await setPassword(!DB.pw); }
+  const p1=await askPw(first?'Tạo mật khẩu sửa dữ liệu (ít nhất 4 ký tự)':'Mật khẩu mới (ít nhất 4 ký tự)',true); if(p1==null) return false; if(p1.length<4){alert('Mật khẩu quá ngắn.');return false;}
+  const p2=await askPw('Nhập lại mật khẩu',true); if(p2==null) return false; if(p1!==p2){alert('Hai lần nhập không khớp.');return false;}
+  DB.pw=await pwHash(p1); saveDB(); logHis({ten:'',ma:''},'','Mật khẩu','','đặt/đổi mật khẩu');
+  if(first||!DB.rc||confirm('Tạo mã khôi phục mới? (mã cũ sẽ hết hiệu lực)')) await makeRecovery(); else toast('Đã lưu mật khẩu.'); return true; }
+async function changePassword(){ if(DB.pw&&!(await requireEdit())) return;
+  if(DB.pw&&!confirm('Bấm OK để ĐỔI MẬT KHẨU.\nBấm Huỷ để chỉ tạo MÃ KHÔI PHỤC mới.')){ await makeRecovery(); return; }
+  await setPassword(!DB.pw); }
+async function forgotPw(){
+  if(!DB.rc){ alert('Phần mềm này chưa có mã khôi phục (mật khẩu được đặt trước khi có chức năng này).\n\nCách xử lý: xem hướng dẫn "Quên mật khẩu" – liên hệ người quản lý file để đặt lại.'); return; }
+  const c=await askPw('Nhập mã khôi phục (12 ký tự, có hoặc không có dấu gạch)',true); if(c==null) return;
+  if(await pwHash('RC|'+c.trim().toUpperCase().replace(/[^A-Z0-9]/g,''))!==DB.rc){ alert('Mã khôi phục không đúng.'); return; }
+  logHis({ten:'',ma:''},'','Mật khẩu','','khôi phục bằng mã'); DB.pw=null; await setPassword(true); unlockedUntil=Date.now()+30*60000; lockUI(); }
 async function requireEdit(){
   if(isUnlocked()){ unlockedUntil=Date.now()+30*60000; return true; }
   if(!DB.pw){ if(!confirm('Phần mềm chưa có mật khẩu sửa. Tạo mật khẩu ngay?')) return false; if(!(await setPassword(true))) return false; unlockedUntil=Date.now()+30*60000; lockUI(); return true; }
@@ -1526,7 +1555,7 @@ async function requireEdit(){
   if(await pwHash(p)!==DB.pw){ alert('Sai mật khẩu.'); return false; }
   unlockedUntil=Date.now()+30*60000; lockUI(); toast('🔓 Đã mở chế độ sửa (tự khoá sau 30 phút không sửa)'); return true; }
 async function toggleLock(){ if(isUnlocked()){ unlockedUntil=0; lockUI(); toast('🔒 Đã khoá'); } else await requireEdit(); }
-function askPw(title){ return new Promise(res=>{ const m=$('#modal'); m.innerHTML=`<div class=mbox><h3>${esc(title)}</h3><input type=password id=pwIn style="width:100%" autocomplete="off"><div class=row style="justify-content:flex-end;margin-top:10px"><button class=g id=pwNo>Huỷ</button><button id=pwOk>OK</button></div></div>`; m.style.display='flex';
+function askPw(title,noForgot){ return new Promise(res=>{ const m=$('#modal'); m.innerHTML=`<div class=mbox><h3>${esc(title)}</h3><input type=password id=pwIn style="width:100%" autocomplete="off"><div class=row style="justify-content:space-between;margin-top:10px">${noForgot?'<span></span>':'<a href=# id=pwFg style="font-size:13px">Quên mật khẩu?</a>'}<span><button class=g id=pwNo>Huỷ</button> <button id=pwOk>OK</button></span></div></div>`; m.style.display='flex'; if(!noForgot) $('#pwFg').onclick=e=>{e.preventDefault(); m.style.display='none'; res(null); setTimeout(forgotPw,50);};
   const done=v=>{m.style.display='none';m.innerHTML='';res(v);}; $('#pwOk').onclick=()=>done($('#pwIn').value); $('#pwNo').onclick=()=>done(null); $('#pwIn').onkeydown=e=>{if(e.key==='Enter')done($('#pwIn').value); if(e.key==='Escape')done(null);}; setTimeout(()=>$('#pwIn').focus(),50); }); }
 function formDlg(title,fields,onSave){ const m=$('#modal');
   m.innerHTML=`<div class=mbox><h3>${esc(title)}</h3>${fields.map(f=>`<label class=fl>${esc(f.label)}${f.opts?`<select id="fd_${f.k}">${f.opts.map(o=>`<option ${o==f.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="fd_${f.k}" ${f.list?`list="dl_${f.k}"`:''} type=${f.type||'text'} value="${esc(f.v??'')}">${f.list?`<datalist id="dl_${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}</label>`).join('')}
@@ -1683,7 +1712,7 @@ function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createOb
 function saveHTML(){ // nhúng dữ liệu hiện tại vào file
   const strip=stripStations();
   let html=TPL; const s=html.indexOf('/*EMBED_START*/'),e=html.indexOf('/*EMBED_END*/');
-  html=html.slice(0,s)+'/*EMBED_START*/const EMBED='+JSON.stringify({stations:strip,wires:DB.wires,marks:DB.marks||[],tl:DB.tl||[],mv:MV?{v:MV.v,p:MV.p,s:MV.s}:(EMBED.mv||null),his:HIS.slice(-5000),pw:DB.pw||'',pmisTBA:EMBED.pmisTBA||[]})+';'+html.slice(e);
+  html=html.slice(0,s)+'/*EMBED_START*/const EMBED='+JSON.stringify({stations:strip,wires:DB.wires,marks:DB.marks||[],tl:DB.tl||[],mv:MV?{v:MV.v,p:MV.p,s:MV.s,tb:MV.tb||[]}:(EMBED.mv||null),his:HIS.slice(-5000),pw:DB.pw||'',rc:DB.rc||'',pmisTBA:EMBED.pmisTBA||[]})+';'+html.slice(e);
   dl(new Blob([html],{type:'text/html'}),'index.html'); }
 
 /* ---------- start ---------- */
