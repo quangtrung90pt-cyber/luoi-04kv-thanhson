@@ -979,15 +979,15 @@ function mvPopup(k){ const p=MV.p[k]; const nb=MV.s.filter(s=>s[0]===k||s[1]===k
 function drawMV(){
   if(!layMV){ layMV=L.layerGroup(); } layMV.clearLayers(); if(!MV) return;
   MV.s.forEach((s,si)=>{ const a=MV.p[s[0]],b=MV.p[s[1]]; if(!a||!b) return; if(s[3]!==2) L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:'#000',weight:7,opacity:.35,interactive:false}).addTo(layMV);
-    L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:s[3]===2?'#9e9e9e':s[3]===4?'#ff9100':mvColor(b[3]),weight:s[3]===2?3:4,opacity:.95,dashArray:s[3]===2?'2 8':s[3]===4?'10 6':(s[3]===1?'8 6':null)}).bindTooltip(`⚡ ${esc(b[3])} · ${esc(a[0])} → ${esc(b[0])} · ${fm(s[2],0)} m${s[3]===2?' · THIẾU CỘT (PMIS không có cột ở giữa)':s[3]===1?' · nối nhánh (tự động)':s[3]===3?' · nối tay':''}`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} spanPopupMV(si,e.latlng); }).addTo(layMV); });
-  layMV._pts=L.layerGroup(MV.p.map((p,k)=>p[1]==null?L.layerGroup():L.circleMarker([p[1],p[2]],{radius:5,color:mvColor(p[3]),weight:3,fillColor:'#fff',fillOpacity:1,pane:'mvPts',renderer:ptsRen}).on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{mv:k}); } if(srcFor) return srcPick({mv:k}); if(joinFrom!=null) return mvJoinTo(k); L.popup().setLatLng([p[1],p[2]]).setContent(mvPopup(k)).openOn(map); })));
+    L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:s[3]===2?'#9e9e9e':s[3]===4?'#ff9100':mvColor(b[3]),weight:s[3]===2?3:4,opacity:.95,dashArray:s[3]===2?'2 8':s[3]===4?'10 6':(s[3]===1?'8 6':null)}).bindTooltip(`⚡ ${esc(b[3])} · ${esc(a[0])} → ${esc(b[0])} · ${fm(s[2],0)} m${s[3]===2?' · THIẾU CỘT (PMIS không có cột ở giữa)':s[3]===1?' · nối nhánh (tự động)':s[3]===3?' · nối tay':''}`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} if(srcFor||joinFrom!=null) return pickAt(e.latlng); spanPopupMV(si,e.latlng); }).addTo(layMV); });
+  layMV._pts=L.layerGroup(MV.p.map((p,k)=>p[1]==null?L.layerGroup():L.circleMarker([p[1],p[2]],{radius:5,color:mvColor(p[3]),weight:3,fillColor:'#fff',fillOpacity:1}).on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{mv:k}); } if(srcFor||joinFrom!=null) return pickAt(e.latlng); L.popup().setLatLng([p[1],p[2]]).setContent(mvPopup(k)).openOn(map); })));
   (MV.tb||[]).forEach((t,ti)=>{ const a=MV.p[t[0]],st=stByKey(t[1]); if(!a||a[1]==null||!st||st.lat==null) return; const d=hav(a[1],a[2],st.lat,st.lon);
     L.polyline([[st.lat,st.lon],[a[1],a[2]]],{color:'#000',weight:7,opacity:.35,interactive:false}).addTo(layMV);
     L.polyline([[st.lat,st.lon],[a[1],a[2]]],{color:mvColor(a[3]),weight:4,opacity:.95}).bindTooltip(`⚡ TBA ${esc(st.ten)} → ${esc(a[0])} · ${fm(d,0)} m · điểm đấu tại TBA (nối tay)`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} L.popup().setLatLng(e.latlng).setContent(`<b>Đấu nối trung thế tại TBA</b><br>TBA ${esc(st.ten)} → ${esc(a[0])}<br>Dài <b>${fm(d,1)} m</b> · lộ ${esc(a[3])}<div class=pbtn><button onclick="mvDelTB(${ti})">✂ Xoá đấu nối này</button></div>`).openOn(map); }).addTo(layMV); });
   linkTBA(); drawLinks();
   if($('#chkMV').checked) layMV.addTo(map); updMV();
 }
-function updMV(){ if(!layMV||!layMV._pts) return; const on=$('#chkMV').checked&&map.getZoom()>=15; if(on&&!layMV.hasLayer(layMV._pts)) layMV.addLayer(layMV._pts); if(!on&&layMV.hasLayer(layMV._pts)) layMV.removeLayer(layMV._pts); }
+function updMV(){ if(!layMV||!layMV._pts) return; const on=$('#chkMV').checked&&map.getZoom()>=15; if(on&&!layMV.hasLayer(layMV._pts)){ layMV.addLayer(layMV._pts); ptsFront(); } if(!on&&layMV.hasLayer(layMV._pts)) layMV.removeLayer(layMV._pts); }
 function toggleMV(){ if($('#chkMV').checked) layMV.addTo(map); else map.removeLayer(layMV); updMV(); updVis(); }
 function mvNearest(la,lo){ let b=null,bd=1e12; for(const q of mvIdx){ const d=hav(la,lo,q[0],q[1]); if(d<bd){bd=d;b=q[2];} } return b==null?null:{k:b,d:bd}; }
 function zoomMV(k){ const p=MV.p[k]; showTab('map'); if(!$('#chkMV').checked){ $('#chkMV').checked=true; toggleMV(); } setTimeout(()=>{ map.setView([p[1],p[2]],18); L.popup().setLatLng([p[1],p[2]]).setContent(mvPopup(k)).openOn(map); },150); }
@@ -1032,8 +1032,9 @@ function linkTBA(){
 }
 function drawLinks(){ if(!layMV) return; if(layMV._lk) layMV.removeLayer(layMV._lk); const g=L.layerGroup();
   DB.stations.forEach(st=>{ const l=MV.links&&MV.links[st.id]; if(!l) return; const q=srcLL(l);
-    L.polyline([q.ll,[st.lat,st.lon]],{color:q.col,weight:3,dashArray:(l.how==='tên'||l.how==='PMIS'||l.how==='tay')?null:'5 5',opacity:.95}).bindTooltip(`⚡ ${esc(q.name)} → TBA ${esc(st.ten)} · ${fm(l.d,0)} m · nối theo ${l.how==='PMIS'?'lộ cấp điện PMIS':l.how==='tên'?'tên nhánh':l.how==='tay'?'chỉ định tay':'khoảng cách'} – bấm để đổi`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} linkLinePop(e.latlng,'st',st.id); }).addTo(g); });
-  layMV._lk=g; layMV.addLayer(g); }
+    L.polyline([q.ll,[st.lat,st.lon]],{color:q.col,weight:3,dashArray:(l.how==='tên'||l.how==='PMIS'||l.how==='tay')?null:'5 5',opacity:.95}).bindTooltip(`⚡ ${esc(q.name)} → TBA ${esc(st.ten)} · ${fm(l.d,0)} m · nối theo ${l.how==='PMIS'?'lộ cấp điện PMIS':l.how==='tên'?'tên nhánh':l.how==='tay'?'chỉ định tay':'khoảng cách'} – bấm để đổi`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} if(srcFor||joinFrom!=null) return pickAt(e.latlng); linkLinePop(e.latlng,'st',st.id); }).addTo(g); });
+  layMV._lk=g; layMV.addLayer(g); ptsFront(); }
+function ptsFront(){ if(layMV&&layMV._pts&&layMV.hasLayer(layMV._pts)) layMV._pts.eachLayer(l=>l.bringToFront&&l.bringToFront()); }
 const ptKey=r=>'PT:'+r[PT_TEN]+'|'+r[PT_MA];
 function tbaRef(code){ // 'PT:..' hoặc stKey → {la,lo,name}
   if(code.startsWith('PT:')){ const r=PT.find(x=>ptKey(x)===code); if(!r) return null; if(r.st){ const st=getSt(r.st); return st&&st.lat!=null?{la:st.lat,lo:st.lon,name:'TBA '+st.ten}:null; } return {la:r[PT_LA],lo:r[PT_LO],name:'TBA '+String(r[PT_TEN]).replace(/^TBA\s+/i,'')}; }
@@ -1044,7 +1045,23 @@ function srcManual(key,la,lo){ const v=(DB.mvLink||{})[key]; if(v==null) return 
 function srcLL(l){ if(l.tb!=null){ const t=tbaRef(l.tb)||{la:0,lo:0,name:'?'}; return {ll:[t.la,t.lo],name:t.name,col:'#ffd600'}; } const p=MV.p[l.k]; return {ll:[p[1],p[2]],name:'cột '+p[0]+' ('+p[3]+')',col:mvColor(p[3])}; }
 let srcFor=null;
 function srcObj(kind,id){ if(kind==='st'){ const st=getSt(id); return {key:stKey(st),ten:st.ten,la:st.lat,lo:st.lon,his:st}; } const r=PT[id]; return {key:ptKey(r),ten:String(r[PT_TEN]).replace(/^TBA\s+/i,''),la:r[PT_LA],lo:r[PT_LO],his:{ten:r[PT_TEN],ma:r[PT_MA]||''}}; }
-async function srcStart(kind,id){ if(!(await requireEdit())) return; srcFor={kind,id}; joinFrom=null; map.closePopup(); toast('Bấm vào CỘT TRUNG THẾ hoặc TBA làm điểm đấu cho TBA '+srcObj(kind,id).ten+' (Esc để huỷ)'); }
+async function srcStart(kind,id){ if(!(await requireEdit())) return; srcFor={kind,id}; joinFrom=null; map.closePopup(); pickUI('🔌 Chọn điểm đấu cho TBA <b>'+esc(srcObj(kind,id).ten)+'</b>: chạm vào cột trung thế hoặc TBA'); }
+function pickUI(msg){ toolBar(`<span>${msg}</span><button onclick="pickCancel()">✕ Huỷ</button>`); $('#map').classList.add('toolOn'); }
+function pickEnd(){ toolBar(null); $('#map').classList.remove('toolOn'); }
+function pickCancel(){ joinFrom=null; srcFor=null; pickEnd(); toast('Đã huỷ'); }
+function pickAt(ll){ const now=Date.now(); if(now-(window._pk||0)<400) return; window._pk=now;
+  const P=map.latLngToContainerPoint(ll); let best=null,bd=32; const me=srcFor?srcObj(srcFor.kind,srcFor.id).key:null;
+  const tryp=(la,lo,o)=>{ if(la==null) return; const d=P.distanceTo(map.latLngToContainerPoint([la,lo])); if(d<bd){bd=d;best=o;} };
+  MV.p.forEach((p,k)=>{ if(k!==joinFrom) tryp(p[1],p[2],{mv:k}); });
+  DB.stations.forEach(st=>{ if(stKey(st)!==me) tryp(st.lat,st.lon,{st:st.id}); });
+  if($('#chkKH')?.checked!==false) PT.forEach((r,i)=>{ if(!r.st&&ptKey(r)!==me) tryp(r[PT_LA],r[PT_LO],{pt:i}); });
+  if(!best) return toast('Chưa chạm trúng cột hoặc TBA – chạm lại gần hơn, hoặc bấm ✕ Huỷ');
+  pickEnd();
+  if(srcFor) return srcPick(best);
+  const a=joinFrom; if(best.mv!=null) return mvJoinTo(best.mv);
+  if(best.st!=null) return mvJoinTBA(getSt(best.st));
+  // cột → TBA khách hàng: đặt điểm đấu của TBA KH là cột này
+  joinFrom=null; srcFor={kind:'pt',id:best.pt}; return srcPick({mv:a}); }
 function srcPick(o){ const f=srcFor; srcFor=null; const me=srcObj(f.kind,f.id); let code,name,la,lo;
   if(o.mv!=null){ const p=MV.p[o.mv]; code=p[0]; name='cột '+p[0]; la=p[1]; lo=p[2]; }
   else { const key=o.st!=null?stKey(getSt(o.st)):(PT[o.pt].st?stKey(getSt(PT[o.pt].st)):ptKey(PT[o.pt])); if(key===me.key) return toast('Không thể đấu vào chính nó'); const t=tbaRef(key); code='TBA:'+key; name=t.name; la=t.la; lo=t.lo; }
@@ -1085,9 +1102,9 @@ function drawKH(){ if(!layKH) layKH=L.layerGroup(); layKH.clearLayers(); if(!MV)
   PT.forEach((r,i)=>{ if(r.st) return; const kh=r[PT_TS]==='Khách hàng';
     let l=srcManual(ptKey(r),r[PT_LA],r[PT_LO]);
     if(!l){ const g=mvByLo(r[PT_LOCAP]); l=g?nearestIn(g.ks,r[PT_LA],r[PT_LO]):null; if(!l||l.d>600){ const t=mvNearest(r[PT_LA],r[PT_LO]); l=(t&&t.d<=+($('#tbaLinkM')?.value||80))?t:null; } if(l) l.how='auto'; }
-    if(l){ MV.ptLinks[i]=l; const q=srcLL(l); L.polyline([q.ll,[r[PT_LA],r[PT_LO]]],{color:q.col,weight:2.5,dashArray:l.how==='tay'?null:'4 4'}).bindTooltip(`⚡ ${esc(q.name)} → TBA ${esc(r[PT_TEN])} · ${fm(l.d,0)} m · ${l.how==='tay'?'chỉ định tay':'tự động (gần nhất)'} – bấm để đổi`,{sticky:true}).on('click',e=>linkLinePop(e.latlng,'pt',i)).addTo(layKH); }
-    L.marker([r[PT_LA],r[PT_LO]],{icon:L.divIcon({className:'tbaIc',html:`<div class="tbaBox ${kh?'kh':'dl0'}">${kh?'K':'▲'}</div><div class="tbaLbl khL">${esc(r[PT_TEN])}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).on('click',()=>{ if(srcFor) return srcPick({pt:i}); L.popup().setLatLng([r[PT_LA],r[PT_LO]]).setContent(ptPopup(i)).openOn(map); }).addTo(layKH); });
-  if($('#chkKH')?.checked!==false) layKH.addTo(map); }
+    if(l){ MV.ptLinks[i]=l; const q=srcLL(l); L.polyline([q.ll,[r[PT_LA],r[PT_LO]]],{color:q.col,weight:2.5,dashArray:l.how==='tay'?null:'4 4'}).bindTooltip(`⚡ ${esc(q.name)} → TBA ${esc(r[PT_TEN])} · ${fm(l.d,0)} m · ${l.how==='tay'?'chỉ định tay':'tự động (gần nhất)'} – bấm để đổi`,{sticky:true}).on('click',e=>{ if(srcFor||joinFrom!=null) return pickAt(e.latlng); linkLinePop(e.latlng,'pt',i); }).addTo(layKH); }
+    L.marker([r[PT_LA],r[PT_LO]],{icon:L.divIcon({className:'tbaIc',html:`<div class="tbaBox ${kh?'kh':'dl0'}">${kh?'K':'▲'}</div><div class="tbaLbl khL">${esc(r[PT_TEN])}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).on('click',e=>{ if(srcFor||joinFrom!=null) return pickAt(e.latlng); L.popup().setLatLng([r[PT_LA],r[PT_LO]]).setContent(ptPopup(i)).openOn(map); }).addTo(layKH); });
+  if($('#chkKH')?.checked!==false) layKH.addTo(map); ptsFront(); }
 function toggleKH(){ $('#chkKH').checked?layKH.addTo(map):map.removeLayer(layKH); }
 function zoomPT(i){ const r=PT[i]; if(r.st) return zoomTBA(r.st); showTab('map'); setTimeout(()=>{ map.setView([r[PT_LA],r[PT_LO]],17); L.popup().setLatLng([r[PT_LA],r[PT_LO]]).setContent(ptPopup(i)).openOn(map); },150); }
 function renderPT(){ const f=$('#ptF').value, q=($('#ptQ').value||'').toLowerCase();
@@ -1117,7 +1134,7 @@ async function mvInsertGPS(si){ if(!window._gps) return alert('Chưa có vị tr
 async function mvDelSpan(si){ if(!(await requireEdit())) return; const s=MV.s[si]; if(!confirm(`Xoá khoảng ${MV.p[s[0]][0]} → ${MV.p[s[1]][0]}?`)) return;
   logHis({ten:'Trung thế '+MV.p[s[1]][3],ma:''},MV.p[s[0]][0],'Xoá khoảng','→ '+MV.p[s[1]][0],''); MV.s.splice(si,1); mvAfter(s[0]); }
 let joinFrom=null;
-async function mvJoinStart(k){ if(!(await requireEdit())) return; joinFrom=k; map.closePopup(); toast('Bấm vào cột trung thế hoặc TBA cần nối với '+MV.p[k][0]+' (Esc để huỷ)'); }
+async function mvJoinStart(k){ if(!(await requireEdit())) return; srcFor=null; joinFrom=k; map.closePopup(); pickUI('🔗 Nối từ cột <b>'+esc(MV.p[k][0])+'</b>: chạm vào cột trung thế hoặc TBA cần nối'); }
 const stByKey=key=>DB.stations.find(st=>stKey(st)===key);
 function mvOldLinks(a,skip){ // khoảng nối nhánh cũ của cột a → hỏi bỏ
   const old=MV.s.map((s,i)=>[s,i]).filter(([s,i])=>(s[0]===a||s[1]===a)&&(s[3]===1||s[3]===3)&&i!==skip);
@@ -1132,7 +1149,7 @@ async function mvDelTB(ti){ if(!(await requireEdit())) return; const t=MV.tb[ti]
 function mvJoinTo(k){ const a=joinFrom; joinFrom=null; if(a==null||a===k) return; if(MV.s.some(s=>(s[0]===a&&s[1]===k)||(s[0]===k&&s[1]===a))) return toast('Hai cột đã nối sẵn');
   const d=hav(MV.p[a][1],MV.p[a][2],MV.p[k][1],MV.p[k][2]); if(!confirm(`Nối ${MV.p[a][0]} → ${MV.p[k][0]} (${fm(d,0)} m)?`)) return;
   MV.s.push([a,k,Math.round(d*10)/10,3]); mvOldLinks(a,MV.s.length-1); logHis({ten:'Trung thế '+MV.p[k][3],ma:''},MV.p[a][0],'Nối khoảng','','→ '+MV.p[k][0]); mvAfter(k); }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(joinFrom!=null||srcFor)){ joinFrom=null; srcFor=null; toast('Đã huỷ nối'); } if(e.key==='Escape'&&(TOOL||DRAW)) toolEnd(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(joinFrom!=null||srcFor)) pickCancel(); if(e.key==='Escape'&&(TOOL||DRAW)) toolEnd(); });
 async function mvDelPole(k){ if(!(await requireEdit())) return; const p=MV.p[k]; const ns=MV.s.filter(s=>s[0]===k||s[1]===k);
   if(!confirm(`Xoá cột trung thế ${p[0]}? Các khoảng nối với cột này sẽ được nối thẳng lại.`)) return;
   const nb=ns.map(s=>s[0]===k?s[1]:s[0]); MV.s=MV.s.filter(s=>s[0]!==k&&s[1]!==k); MV.tb=(MV.tb||[]).filter(t=>t[0]!==k);
@@ -1262,7 +1279,7 @@ async function onToolTap2(ll,hit){
     if(kind==='04'){ if(o.mv!=null) return toast('Đó là cột trung thế – chọn cột hạ thế hoặc TBA'); return drawStart('04',o.tba?{id:o.tba,nm:'TBA'}:o.p04); }
     if(o.mv==null) return toast('Chọn một cột trung thế để bắt đầu'); return drawStart('mv',o.mv); }
 }
-function mapTap(e){ if(!TOOL&&!DRAW) return; if(Date.now()-(window._tt||0)<400) return; onToolTap(e.latlng,nearestObj(e.latlng,DRAW?DRAW.kind:(TOOL==='draw04'?'04':TOOL==='drawmv'?'mv':null))); }
+function mapTap(e){ if(srcFor||joinFrom!=null) return pickAt(e.latlng); if(!TOOL&&!DRAW) return; if(Date.now()-(window._tt||0)<400) return; onToolTap(e.latlng,nearestObj(e.latlng,DRAW?DRAW.kind:(TOOL==='draw04'?'04':TOOL==='drawmv'?'mv':null))); }
 // ----- Vẽ dãy cột mới -----
 function nextNames04(st,startNm){ // trả về hàm sinh tên cột mới
   if(startNm==='TBA'){ const L1=Math.max(0,...st.lolist)+1; let i=0; return ()=>`${L1}.${++i}`; }
@@ -1378,7 +1395,6 @@ function tlExport(){ const r=[['Xã','Mã điểm','Loại','Vĩ độ','Kinh đ
 let map,layTBA,layLine,layPole,layLbl,mapDrawn=false,colorBy='lo',hl=null;
 function initMap(){
   map=L.map('map',{preferCanvas:true,renderer:L.canvas({tolerance:10}),zoomControl:true,rotate:true,touchRotate:true,shiftKeyRotate:true,bearing:0,rotateControl:false}).setView([21.12,105.2],11);
-  map.createPane('mvPts'); map.getPane('mvPts').style.zIndex=450; window.ptsRen=L.canvas({pane:'mvPts',tolerance:8});
   const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,maxNativeZoom:19,attribution:'© OpenStreetMap'});
   const gs=L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',{subdomains:'0123',maxZoom:21,attribution:'Google'});
   const gr=L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',{subdomains:'0123',maxZoom:21,attribution:'Google'});
@@ -1413,7 +1429,7 @@ function drawMap(){
       cm.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{p04:{id:st.id,nm:p.name}}); } popPole(st,p,cm); }); p._m=cm; layPole.addLayer(cm);
     });
     if(st.lat!=null){ const mk=L.marker([st.lat,st.lon],{icon:L.divIcon({className:'tbaIc',html:`<div class="tbaBox${st.plan?' plan':''}" title="TBA ${esc(st.ten)}">▲</div><div class=tbaLbl>${esc(st.ten)}</div>`,iconSize:[22,22],iconAnchor:[11,11]})});
-      mk.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{tba:st.id}); } if(srcFor) return srcPick({st:st.id}); if(joinFrom!=null) return mvJoinTBA(st); popTBA(st,mk); }); layTBA.addLayer(mk); }
+      mk.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{tba:st.id}); } if(srcFor||joinFrom!=null) return pickAt(e.latlng); popTBA(st,mk); }); layTBA.addLayer(mk); }
   });
   updVis();
 }
