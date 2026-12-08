@@ -689,6 +689,7 @@ button.g{background:#fff;color:var(--b);border:1px solid var(--b)}select,input[t
 .near{display:flex;gap:10px;align-items:center;background:#e3f2fd;border-radius:6px;padding:6px;margin:6px 0}.arrow{font-size:30px;color:#1565c0;display:inline-block;transform-origin:50% 50%}
 .tbaBox{width:22px;height:22px;background:#d32f2f;color:#fff;border:2px solid #fff;border-radius:4px;text-align:center;line-height:18px;font-size:12px;box-shadow:0 0 3px #000}
 .tbaLbl{position:absolute;left:24px;top:2px;white-space:nowrap;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;font-size:12px}
+.lblMV{color:#ffeb3b!important;font-size:11px}
 .lbl{color:#fff;font-size:11px;font-weight:600;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 .tlBox{width:20px;height:20px;border-radius:50%;background:#7b1fa2;color:#fff;border:2px solid #fff;text-align:center;line-height:16px;font-size:14px;box-shadow:0 0 3px #000}
 #btnLock{background:#fff;color:#0b4a8b;font-weight:600}#btnLock.unl{background:#ffd54f;color:#5d4037}
@@ -710,7 +711,7 @@ details summary{cursor:pointer;color:var(--b);margin:6px 0}
  <div id=mapMini style="display:none"><button onclick="sidePanel(true)" title="Mở bảng công cụ">☰ Công cụ</button><button onclick="sidePanel(true);whereAmI()" title="Tôi đang ở cột nào?" style="background:#e65100">📍 Cột nào?</button></div>
  <div id=mapSide>
   <div style="display:flex;justify-content:flex-end;margin:-2px 0 4px"><button class=sm onclick="sidePanel(false)" title="Ẩn bảng công cụ">✕ Ẩn bảng</button></div>
-  <div class=row><input type=text id=mSearch placeholder="Tìm TBA, xã, hoặc 'Tên TBA: 1.5'" style="flex:1"><select id=colorBy><option value=lo>Màu theo lộ</option><option value=wire>Màu theo dây</option></select></div><div id=mChip class=row style="margin:2px 0"></div><div id=mRes style="max-height:40vh;overflow:auto"></div>
+  <div class=row><input type=text id=mSearch placeholder="Tìm TBA, xã, hoặc 'Tên TBA: 1.5'" style="flex:1"><select id=colorBy><option value=lo>Màu theo lộ</option><option value=wire>Màu theo dây</option></select></div><div class=row style="margin:2px 0;font-size:13px"><label><input type=checkbox id=chkLbl checked> 🏷️ Hiện tên cột</label> từ mức phóng <select id=lblZ style="font-size:13px"><option value=16>16 (xa hơn)</option><option value=17 selected>17</option><option value=18>18 (gần)</option></select></div><div id=mChip class=row style="margin:2px 0"></div><div id=mRes style="max-height:40vh;overflow:auto"></div>
   <div class=row><button id=btnGps onclick="gpsToggle()">▶ Bắt đầu theo dõi</button><button id=btnFollow class=on onclick="gpsCenter()" title="Bản đồ đi theo vị trí">🎯 Bám theo</button><button class=g onclick="gpsMark()">🚩 Đánh dấu</button></div>
   <div class=row><button id=btnWhere onclick="whereAmI()" style="background:#e65100;flex:1;font-size:15px;padding:9px">📍 Tôi đang ở cột nào?</button></div>
   <div id=whereBox class=card style="display:none;margin:4px 0;padding:8px"></div>
@@ -935,7 +936,7 @@ const MV_COL={'371':'#ff1744','372':'#ff9100','373':'#ffea00','374':'#00e676','3
 const mvColor=lo=>MV_COL[(lo||'').split('-')[0]]||'#ffffff';
 function initMV(){ MV=null; try{ const t=localStorage.getItem(LS_KEY+'_mv'); if(t) MV=JSON.parse(t); }catch(e){} if(!MV) MV=EMBED.mv||{p:[],s:[]}; mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]); }
 function saveMV(){ try{ localStorage.setItem(LS_KEY+'_mv',JSON.stringify(MV)); }catch(e){ alert('Không lưu được dữ liệu trung thế vào trình duyệt.'); } mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]); }
-function mvAfter(k){ const p=MV.p[k]; MV.s.forEach(s=>{ if(s[0]===k||s[1]===k){ const a=MV.p[s[0]],b=MV.p[s[1]]; s[2]=Math.round(hav(a[1],a[2],b[1],b[2])*10)/10; } }); saveMV(); saveDB(); drawMV(); map.closePopup(); if($('#p_mv').style.display!=='none') renderMV(); }
+function mvAfter(k){ const p=MV.p[k]; setTimeout(()=>{linkTBA();drawLinks();},0); MV.s.forEach(s=>{ if(s[0]===k||s[1]===k){ const a=MV.p[s[0]],b=MV.p[s[1]]; s[2]=Math.round(hav(a[1],a[2],b[1],b[2])*10)/10; } }); saveMV(); saveDB(); drawMV(); map.closePopup(); if($('#p_mv').style.display!=='none') renderMV(); }
 async function editMV(k){ const p=MV.p[k]; if(!(await requireEdit())) return; const los=[...new Set(MV.p.map(x=>x[3]))].sort();
   formDlg('Sửa cột trung thế '+p[0],[{k:'name',label:'Tên cột',v:p[0]},{k:'lo',label:'Lộ/nhánh (loCapDien)',v:p[3],list:los},{k:'br',label:'Nhánh theo tên',v:p[4]},{k:'lat',label:'Vĩ độ',v:p[1],type:'number'},{k:'lon',label:'Kinh độ',v:p[2],type:'number'},{k:'cao',label:'Chiều cao (m)',v:p[6]??'',type:'number'},{k:'sl',label:'Số lượng cột',v:p[7]??'',type:'number'},{k:'loai',label:'Mã loại cột',v:p[5]??'',type:'number'},{k:'ts',label:'Tài sản',v:p[8],opts:['Điện lực','Khách hàng','']}],v=>{
     const la=+v.lat, lo=+v.lon; if(isNaN(la)||isNaN(lo)||la<8||la>24||lo<102||lo>110) return alert('Toạ độ không hợp lệ'),false;
@@ -952,10 +953,11 @@ function drawMV(){
   MV.s.forEach(s=>{ const a=MV.p[s[0]],b=MV.p[s[1]]; L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:'#000',weight:7,opacity:.35,interactive:false}).addTo(layMV);
     L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:mvColor(b[3]),weight:4,opacity:.95,dashArray:s[3]?'8 6':null}).bindTooltip(`⚡ ${esc(b[3])} · ${esc(a[0])} → ${esc(b[0])} · ${fm(s[2],0)} m`,{sticky:true}).addTo(layMV); });
   layMV._pts=L.layerGroup(MV.p.map((p,k)=>L.circleMarker([p[1],p[2]],{radius:5,color:mvColor(p[3]),weight:3,fillColor:'#fff',fillOpacity:1}).on('click',()=>L.popup().setLatLng([p[1],p[2]]).setContent(mvPopup(k)).openOn(map))));
+  linkTBA(); drawLinks();
   if($('#chkMV').checked) layMV.addTo(map); updMV();
 }
 function updMV(){ if(!layMV||!layMV._pts) return; const on=$('#chkMV').checked&&map.getZoom()>=15; if(on&&!layMV.hasLayer(layMV._pts)) layMV.addLayer(layMV._pts); if(!on&&layMV.hasLayer(layMV._pts)) layMV.removeLayer(layMV._pts); }
-function toggleMV(){ if($('#chkMV').checked) layMV.addTo(map); else map.removeLayer(layMV); updMV(); }
+function toggleMV(){ if($('#chkMV').checked) layMV.addTo(map); else map.removeLayer(layMV); updMV(); updVis(); }
 function mvNearest(la,lo){ let b=null,bd=1e12; for(const q of mvIdx){ const d=hav(la,lo,q[0],q[1]); if(d<bd){bd=d;b=q[2];} } return b==null?null:{k:b,d:bd}; }
 function zoomMV(k){ const p=MV.p[k]; showTab('map'); if(!$('#chkMV').checked){ $('#chkMV').checked=true; toggleMV(); } setTimeout(()=>{ map.setView([p[1],p[2]],18); L.popup().setLatLng([p[1],p[2]]).setContent(mvPopup(k)).openOn(map); },150); }
 function mvStats(){ const S={}, deg={}; MV.s.forEach(s=>{ const lo=MV.p[s[1]][3]; const g=S[lo]=S[lo]||{n:0,len:0,kh:0,br:{}}; g.len+=s[2]; });
@@ -965,6 +967,9 @@ function renderMV(){
   const T=Object.values(R).reduce((a,x)=>({n:a.n+x.n,len:a.len+x.len,kh:a.kh+x.kh}),{n:0,len:0,kh:0});
   const q=($('#mvQ').value||'').trim().toLowerCase();
   let h=`<div class=kpi>${[['Lộ trung thế',Object.keys(R).length],['Lộ/nhánh (theo PMIS)',Object.keys(S).length],['Số cột',fm(T.n)],['Chiều dài ước tính',fm(T.len/1000,1)+' km'],['Cột khách hàng',fm(T.kh)]].map(([a,b])=>`<div class=k><b>${b}</b><span>${a}</span></div>`).join('')}</div>
+  ${(()=>{ const all=DB.stations.filter(st=>st.lat!=null); const lk=all.filter(st=>MV.links&&MV.links[st.id]); const c={tên:0,gần:0,tay:0}; lk.forEach(st=>c[MV.links[st.id].how]++); const un=all.filter(st=>!(MV.links&&MV.links[st.id]));
+    return `<div class=card><b>Nối TBA với lưới trung thế:</b> ${lk.length}/${all.length} TBA (theo tên nhánh ${c['tên']}, theo khoảng cách ≤ <input type=number id=tbaLinkM value="${$('#tbaLinkM')?.value||80}" style="width:60px" onchange="linkTBA();drawLinks();renderMV()"> m: ${c['gần']}, chỉ định tay ${c['tay']}).
+     ${un.length?`<details><summary>${un.length} TBA chưa nối – bấm để xem</summary><table class=t><tr><th>Xã</th><th>TBA</th><th>Cột TT gần nhất</th><th>Cách (m)</th><th></th></tr>${un.sort(stSort).map(st=>{const t=mvNearest(st.lat,st.lon);return `<tr><td>${esc(st.xa||'')}</td><td>${esc(st.ten)}</td><td>${t?esc(MV.p[t.k][0])+' <span class=small>('+esc(MV.p[t.k][3])+')</span>':''}</td><td class=r>${t?fm(t.d,0):''}</td><td><button class=sm onclick="zoomTBA('${st.id}')">🗺️</button><button class=sm onclick="linkManual('${st.id}')">🔗 Nối</button></td></tr>`;}).join('')}</table></details>`:''}</div>`; })()}
   <p class=small>Chiều dài tính bằng cách nối các cột cùng nhánh theo thứ tự số cột, rồi nối điểm đầu nhánh về cột gần nhất của lộ (nét đứt trên bản đồ). Đây là ước tính, không thay cho số liệu quản lý.</p>
   <table class=t><tr><th>Lộ</th><th>Số lộ/nhánh</th><th>Số cột</th><th>Cột KH</th><th>Chiều dài (km)</th></tr>${Object.entries(R).sort().map(([k,x])=>`<tr><td><i class=sw style="background:${mvColor(k)}"></i><b>${esc(k)||'(chưa ghi lộ)'}</b></td><td class=r>${x.nh}</td><td class=r>${fm(x.n)}</td><td class=r>${fm(x.kh)}</td><td class=r>${fm(x.len/1000,2)}</td></tr>`).join('')}</table>
   <h3>Chi tiết lộ / nhánh <input type=text id=mvQ2 placeholder="Lọc lộ, nhánh hoặc tên cột…" value="${esc(q)}" oninput="$('#mvQ').value=this.value;renderMV();setTimeout(()=>{const e=$('#mvQ2');e.focus();e.setSelectionRange(e.value.length,e.value.length);},0)"></h3>`;
@@ -976,6 +981,32 @@ function renderMV(){
 function mvExport(){ const r=[['Tên cột','Lộ/nhánh (loCapDien)','Nhánh theo tên','Vĩ độ','Kinh độ','Mã loại cột','Chiều cao','Số lượng cột','Tài sản']].concat(MV.p.map(p=>[p[0],p[3],p[4],p[1],p[2],p[5],p[6],p[7],p[8]]));
   const S=mvStats(); const r2=[['Lộ/nhánh','Số cột','Cột KH','Chiều dài ước tính (m)']].concat(Object.entries(S).sort().map(([k,g])=>[k,g.n,g.kh,Math.round(g.len)]));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Tong hop lo'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r),'Cot trung the'); XLSX.writeFile(wb,'LuoiTrungThe_ThanhSon.xlsx'); }
+
+
+/* ---------- Nối nhánh trung thế → TBA ---------- */
+const NRM=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toUpperCase().trim().replace(/^NR\s*/,'').replace(/^TBA\s*/,'').replace(/[^A-Z0-9]/g,'');
+const stKey=st=>st.ten+'|'+(st.xa||'');
+function linkTBA(){
+  MV.links={}; if(!MV||!MV.p.length) return; const LIM=+($('#tbaLinkM')?.value||80);
+  const br={}; MV.p.forEach((p,k)=>{ const n=NRM(p[4]); (br[n]=br[n]||[]).push(k); });
+  const man=DB.mvLink||{};
+  DB.stations.forEach(st=>{ if(st.lat==null) return; const key=stKey(st);
+    if(man[key]!=null){ const k=MV.p.findIndex(p=>p[0]===man[key]); if(k>=0){ MV.links[st.id]={k,d:hav(st.lat,st.lon,MV.p[k][1],MV.p[k][2]),how:'tay'}; return; } }
+    const g=br[NRM(st.ten)];
+    if(g){ let b=null,bd=1e12; g.forEach(k=>{ const d=hav(st.lat,st.lon,MV.p[k][1],MV.p[k][2]); if(d<bd){bd=d;b=k;} }); if(bd<=600){ MV.links[st.id]={k:b,d:bd,how:'tên'}; return; } }
+    const t=mvNearest(st.lat,st.lon); if(t&&t.d<=LIM) MV.links[st.id]={k:t.k,d:t.d,how:'gần'};
+  });
+}
+function drawLinks(){ if(!layMV) return; if(layMV._lk) layMV.removeLayer(layMV._lk); const g=L.layerGroup();
+  DB.stations.forEach(st=>{ const l=MV.links&&MV.links[st.id]; if(!l) return; const p=MV.p[l.k];
+    L.polyline([[p[1],p[2]],[st.lat,st.lon]],{color:mvColor(p[3]),weight:3,dashArray:l.how==='tên'?null:'5 5',opacity:.95}).bindTooltip(`⚡ ${esc(p[0])} (${esc(p[3])}) → TBA ${esc(st.ten)} · ${fm(l.d,0)} m · nối theo ${l.how==='tên'?'tên nhánh':l.how==='tay'?'chỉ định tay':'khoảng cách'}`,{sticky:true}).addTo(g); });
+  layMV._lk=g; layMV.addLayer(g); }
+async function linkManual(id){ const st=getSt(id); if(!(await requireEdit())) return;
+  const t=mvNearest(st.lat,st.lon); const cur=MV.links[st.id]?MV.p[MV.links[st.id].k][0]:'';
+  const nm=prompt(`Nhập TÊN CỘT TRUNG THẾ cấp điện cho TBA ${st.ten}\n(gợi ý cột gần nhất: ${t?MV.p[t.k][0]+' – '+fm(t.d,0)+' m':'–'})\nĐể trống = bỏ nối tay.`,cur||(t?MV.p[t.k][0]:'')); if(nm==null) return;
+  DB.mvLink=DB.mvLink||{}; const key=stKey(st);
+  if(!nm.trim()){ delete DB.mvLink[key]; } else { if(MV.p.findIndex(p=>p[0]===nm.trim())<0) return alert('Không thấy cột trung thế tên "'+nm+'"'); DB.mvLink[key]=nm.trim(); }
+  logHis(st,'TBA','Nối trung thế',cur,nm.trim()); saveDB(); linkTBA(); drawLinks(); map.closePopup(); toast('Đã cập nhật nối trung thế cho TBA '+st.ten); }
 
 /* ---------- Tách lèo ---------- */
 let layTL=null;
@@ -1025,7 +1056,10 @@ function drawMap(){
 function updVis(){
   if(!map) return; const z=map.getZoom();
   if(z<14){ if(map.hasLayer(layPole)) map.removeLayer(layPole);} else if(!map.hasLayer(layPole)&&$('#chkPole').checked) map.addLayer(layPole);
-  layLbl.clearLayers(); if(z>=18){ const b=map.getBounds(); DB.stations.forEach(st=>st.poles.forEach(p=>{ if(p.lat!=null&&b.contains([p.lat,p.lon])) layLbl.addLayer(L.marker([p.lat,p.lon],{interactive:false,icon:L.divIcon({className:'lbl',html:esc(p.name),iconSize:[60,14],iconAnchor:[-5,7]})})); })); }
+  layLbl.clearLayers(); const lz=+($('#lblZ')?.value||17); const on=$('#chkLbl')?$('#chkLbl').checked:true;
+  if(on&&z>=lz){ const b=map.getBounds().pad(0.1); let n=0;
+    DB.stations.forEach(st=>st.poles.forEach(p=>{ if(n<2500&&p.lat!=null&&b.contains([p.lat,p.lon])){ n++; layLbl.addLayer(L.marker([p.lat,p.lon],{interactive:false,icon:L.divIcon({className:'lbl',html:esc(p.name),iconSize:[70,14],iconAnchor:[-6,7]})})); } }));
+    if(typeof MV!=='undefined'&&MV&&$('#chkMV')?.checked) MV.p.forEach(p=>{ if(n<3000&&b.contains([p[1],p[2]])){ n++; layLbl.addLayer(L.marker([p[1],p[2]],{interactive:false,icon:L.divIcon({className:'lbl lblMV',html:'⚡'+esc(p[0]),iconSize:[150,14],iconAnchor:[-7,-4]})})); } }); }
   $$('.tbaLbl').forEach(e=>e.style.display=z>=14?'':'none');
 }
 function popPole(st,p,m){
@@ -1037,7 +1071,7 @@ function popPole(st,p,m){
   L.popup().setLatLng([p.lat,p.lon]).setContent(h).openOn(map);
 }
 function popTBA(st,m){ const s=stats(st);
-  L.popup().setLatLng([st.lat,st.lon]).setContent(`<b>TBA ${esc(st.ten)}</b> – xã ${esc(st.xa)}<br>${esc(st.ma)||'(chưa có mã trạm)'}<br>${s.lo} lộ · ${s.n} cột · ${fm(s.len)} m<br>${st.warn.map(w=>'<span class=bad>⚠ '+esc(w)+'</span>').join('<br>')}<div class=pbtn><button onclick="openTBA('${st.id}')">Chi tiết</button><button onclick="editTBA('${st.id}')">✏️ Sửa TBA</button><button onclick="gpsAssignTBA('${st.id}')">📍 Gán GPS cho TBA</button><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Chỉ đường</a></div>`).openOn(map); }
+  L.popup().setLatLng([st.lat,st.lon]).setContent(`<b>TBA ${esc(st.ten)}</b> – xã ${esc(st.xa)}<br>${esc(st.ma)||'(chưa có mã trạm)'}<br>${s.lo} lộ · ${s.n} cột · ${fm(s.len)} m<br>${(()=>{const l=MV&&MV.links&&MV.links[st.id]; if(!l) return '<span class=bad>⚡ Chưa nối với lưới trung thế</span><br>'; const p=MV.p[l.k]; return `⚡ Nguồn: lộ <b>${esc(p[3])}</b>, cột <b>${esc(p[0])}</b> (${fm(l.d,0)} m, nối theo ${l.how==='tên'?'tên nhánh':l.how==='tay'?'chỉ định tay':'khoảng cách'})<br>`;})()}${st.warn.map(w=>'<span class=bad>⚠ '+esc(w)+'</span>').join('<br>')}<div class=pbtn><button onclick="openTBA('${st.id}')">Chi tiết</button><button onclick="linkManual('${st.id}')">🔗 Nối trung thế</button><button onclick="editTBA('${st.id}')">✏️ Sửa TBA</button><button onclick="gpsAssignTBA('${st.id}')">📍 Gán GPS cho TBA</button><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Chỉ đường</a></div>`).openOn(map); }
 function zoomTBA(id){ const st=getSt(id); showTab('map'); setTimeout(()=>{ const pts=st.poles.filter(p=>p.lat!=null).map(p=>[p.lat,p.lon]); if(st.lat)pts.push([st.lat,st.lon]); if(pts.length) map.fitBounds(pts,{padding:[30,30]}); },120); }
 function zoomPole(id,nm){ const st=getSt(id),p=st.byName[nm]; showTab('map'); setTimeout(()=>{ map.setView([p.lat,p.lon],19); popPole(st,p); },120); }
 let srchTBA=null;
@@ -1216,7 +1250,7 @@ async function editTBA(id){ const st=getSt(id||curTBA); if(!st) return; if(!(awa
     st.warn=st.warn.filter(w=>!/MA_TRAM/.test(w)||!st.ma); afterEdit(st); map.closePopup(); renderTong(); if($('#p_tba').style.display!=='none') renderTBA(); toast('Đã lưu TBA '+st.ten); }); }
 async function gpsAssignTBA(id){ const st=getSt(id); if(!window._gps) return alert('Chưa có vị trí GPS.'); if(!(await requireEdit())) return;
   if(!confirm(`Gán toạ độ TBA ${st.ten} = vị trí hiện tại (±${Math.round(_gps.acc)} m)?`)) return; logHis(st,'TBA','Toạ độ TBA',`${st.lat},${st.lon}`,`${_gps.la.toFixed(7)},${_gps.lo.toFixed(7)} (GPS)`); st.lat=+_gps.la.toFixed(7); st.lon=+_gps.lo.toFixed(7); afterEdit(st); toast('Đã cập nhật toạ độ TBA'); }
-function afterEdit(st){ buildTopo(st); reindex(); saveDB(); if(mapDrawn) drawMap(); }
+function afterEdit(st){ buildTopo(st); reindex(); saveDB(); if(mapDrawn) drawMap(); if(MV){ linkTBA(); drawLinks(); } }
 
 /* ---------- TBA & lộ ---------- */
 let curTBA=null;
@@ -1361,6 +1395,7 @@ window.addEventListener('load',()=>{
   $('#selTBA').onchange=e=>{curTBA=e.target.value;$('#selLo').value='';renderTBA();}; $('#selLo').onchange=renderTBA; $('#fCot').oninput=renderTBA; $('#fTong').oninput=renderTong; $('#fXa').onchange=renderTong; $('#tlXa').onchange=renderTL;
   $('#limLen').onchange=()=>{mapDrawn=false; renderTong();}; $('#colorBy').onchange=e=>{colorBy=e.target.value; drawMap();};
   $('#chkPole').onchange=e=>{e.target.checked?map.addLayer(layPole):map.removeLayer(layPole);};
+  $('#chkLbl').onchange=()=>{updVis();try{localStorage.setItem(LS_KEY+'_lbl',$('#chkLbl').checked?'1':'0');}catch(e){}}; $('#lblZ').onchange=updVis; try{ if(localStorage.getItem(LS_KEY+'_lbl')==='0') $('#chkLbl').checked=false; }catch(e){}
   $('#mSearch').oninput=mapSearch; $('#dTBA').onchange=demTBA; $('#ktType').onchange=renderKT;
   $('#fileIn').onchange=e=>{ if(e.target.files.length) importFiles([...e.target.files]); e.target.value=''; };
 });
