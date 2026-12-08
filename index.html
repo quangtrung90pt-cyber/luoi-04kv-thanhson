@@ -694,6 +694,7 @@ button.g{background:#fff;color:var(--b);border:1px solid var(--b)}select,input[t
 .lbl{color:#fff;font-size:11px;font-weight:600;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 .tbaBox.kh{background:#1565c0}.tbaBox.dl0{background:#fff;color:#d32f2f;border-color:#d32f2f}.khL{color:#bbdefb!important}
 .tlBox{width:20px;height:20px;border-radius:50%;background:#7b1fa2;color:#fff;border:2px solid #fff;text-align:center;line-height:16px;font-size:14px;box-shadow:0 0 3px #000}
+#btnSync.syOk{background:#e8f5e9;color:#1b5e20}#btnSync.syWait{background:#fff8e1;color:#e65100}#btnSync.syErr{background:#ffebee;color:#b71c1c}
 #btnLock{background:#fff;color:#0b4a8b;font-weight:600}#btnLock.unl{background:#ffd54f;color:#5d4037}
 #modal{display:none;position:fixed;inset:0;z-index:4000;background:#0008;align-items:center;justify-content:center;padding:12px}.mbox{background:#fff;border-radius:10px;padding:14px 16px;width:min(420px,100%);max-height:90vh;overflow:auto}.mbox h3{margin:0 0 10px}.fl{display:block;font-size:13px;color:#4b5a69;margin:6px 0}.fl input,.fl select{display:block;width:100%;margin-top:2px}
 .dragIc{width:34px;height:34px;border-radius:50%;background:#00e676;color:#003300;font-size:22px;line-height:32px;text-align:center;border:2px solid #fff;box-shadow:0 0 6px #000;cursor:move}
@@ -710,7 +711,7 @@ header{flex-wrap:nowrap!important}header .s{white-space:nowrap;overflow:hidden;t
 details summary{cursor:pointer;color:var(--b);margin:6px 0}
 @media(max-width:700px){#mapSide{left:8px;top:auto;bottom:8px;width:calc(100% - 16px);max-height:45%}.k{min-width:44%}}
 </style></head><body>
-<header><button id=btnSide class=hb onclick="sidePanel($('#mapSide').style.display==='none')" title="Ẩn / hiện bảng công cụ">☰<span class=bt> Công cụ</span></button><h1>⚡ Bản đồ lưới điện Thanh Sơn</h1><span class=s>Bản đồ lưới điện · định vị GPS khi đi kiểm tra</span><span class=s id=saveState style="margin-left:auto"></span><button class=hb onclick="saveHTML()" title="Lưu toàn bộ dữ liệu đang có (kể cả chỉnh sửa) thành file index.html để đưa lên GitHub">💾<span class=bt> Lưu file HTML</span></button><button class=hb onclick="openHis()">🕘<span class=bt> Lịch sử</span></button><button class=hb onclick="changePassword()">🔑<span class=bt> Mật khẩu</span></button><button id=btnUndo onclick="undoMove()" style="display:none;background:#fff;color:#0b4a8b">↩ Hoàn tác dời cột</button><button id=btnLock onclick="toggleLock()">🔒 Sửa dữ liệu</button></header>
+<header><button id=btnSide class=hb onclick="sidePanel($('#mapSide').style.display==='none')" title="Ẩn / hiện bảng công cụ">☰<span class=bt> Công cụ</span></button><h1>⚡ Bản đồ lưới điện Thanh Sơn</h1><span class=s>Bản đồ lưới điện · định vị GPS khi đi kiểm tra</span><span class=s id=saveState style="margin-left:auto"></span><button class=hb onclick="saveHTML()" title="Lưu toàn bộ dữ liệu đang có (kể cả chỉnh sửa) thành file index.html để đưa lên GitHub">💾<span class=bt> Lưu file HTML</span></button><button id=btnSync class=hb onclick="openSync()">☁ Đồng bộ</button><button class=hb onclick="openHis()">🕘<span class=bt> Lịch sử</span></button><button class=hb onclick="changePassword()">🔑<span class=bt> Mật khẩu</span></button><button id=btnUndo onclick="undoMove()" style="display:none;background:#fff;color:#0b4a8b">↩ Hoàn tác dời cột</button><button id=btnLock onclick="toggleLock()">🔒 Sửa dữ liệu</button></header>
 <nav><button class="tab on" data-t=tong>📊 Tổng quan</button><button class=tab data-t=map>🗺️ Bản đồ & GPS</button><button class=tab data-t=tba>🏭 TBA & Lộ</button><button class=tab data-t=dem>📏 Đếm cột & chiều dài</button><button class=tab data-t=mv>⚡ Trung thế</button><button class=tab data-t=pt>🏢 TBA (PMIS)</button><button class=tab data-t=tl>⊗ Tách lèo</button><button class=tab data-t=kt>⚠️ Kiểm tra dữ liệu</button><button class=tab data-t=dl>📥 Dữ liệu</button></nav>
 
 <section class=pane id=p_tong><div class=kpi id=kpi></div>
@@ -740,7 +741,7 @@ details summary{cursor:pointer;color:var(--b);margin:6px 0}
    <div class=row><button class=sm onclick="exportTrack('gpx')">Xuất GPX</button><button class=sm onclick="exportTrack('xlsx')">Xuất Excel vết + điểm</button><button class=sm onclick="clearTracks()">Xoá vết</button></div>
    <div class=small>Chú thích: nét đứt = cột đi chung nhiều lộ · đỏ đậm = khoảng cột dài · chấm vàng = cột cần kiểm tra. Bấm vào cột để chỉ đường, gán toạ độ GPS, sửa.</div>
   </details>
-  <div class=small style="text-align:right;color:#888;margin-top:6px">Phiên bản: <b id=verTag>08/12/2026 19:41</b></div>
+  <div class=small style="text-align:right;color:#888;margin-top:6px">Phiên bản: <b id=verTag>08/12/2026 19:56</b></div>
  </div></div></section>
 
 <section class=pane id=p_tba style="display:none"><div class=row><select id=selTBA></select><select id=selLo></select><input type=text id=fCot placeholder="Lọc số cột"><button class=g onclick="zoomTBA(curTBA)">🗺️ Xem bản đồ</button><button class=g onclick="exportOne()">⬇ Xuất Excel TBA</button><button class=g onclick="editTBA()">✏️ Sửa TBA</button><button class=sm onclick="delTBA()">Xoá TBA</button></div><div id=tbaBody></div></section>
@@ -850,7 +851,7 @@ function loadDB(){
   DB.stations.forEach(buildTopo); reindex();
 }
 function stripStations(){ return DB.stations.map(st=>({ma:st.ma,ten:st.ten,xa:st.xa||'',file:st.file,tlat:st.lat,tlon:st.lon,plan:st.plan?1:0,rows:st.poles.flatMap(p=>(p.malo.length?p.malo:['']).map(ml=>[ml,p.name,p.lat,p.lon,p.wire,p.plan?1:0]))})); }
-function saveDB(){ try{const o={}; for(const k in DB) if(k!=='stations') o[k]=DB[k]; o.v=2; o.stations=stripStations(); localStorage.setItem(LS_KEY,JSON.stringify(o));localStorage.setItem(LS_HIS,JSON.stringify(HIS.slice(-5000)));$('#saveState').textContent='Đã lưu '+new Date().toLocaleTimeString('vi-VN');}catch(e){$('#saveState').textContent='⚠ Không lưu được vào trình duyệt (đầy bộ nhớ?)';} }
+function saveDB(){ setTimeout(syMark,0); try{const o={}; for(const k in DB) if(k!=='stations') o[k]=DB[k]; o.v=2; o.stations=stripStations(); localStorage.setItem(LS_KEY,JSON.stringify(o));localStorage.setItem(LS_HIS,JSON.stringify(HIS.slice(-5000)));$('#saveState').textContent='Đã lưu '+new Date().toLocaleTimeString('vi-VN');}catch(e){$('#saveState').textContent='⚠ Không lưu được vào trình duyệt (đầy bộ nhớ?)';} }
 function logHis(st,cot,field,o,n){HIS.push({t:new Date().toISOString(),tba:st.ten,ma:st.ma,cot,field,old:o,new:n});}
 
 /* raw = {ma,ten,file,rows:[[lo,name,lat,lon,wire]], tlat,tlon} */
@@ -966,7 +967,7 @@ function mvPatch(o,P){ // sửa nối tự động bản cũ nhưng giữ chỉn
   P.add.forEach(x=>{ const a=o.p[x[0]],b=o.p[x[1]]; if(a&&b&&a[1]!=null&&b[1]!=null&&!have.has(K(x[0],x[1]))) o.s.push([x[0],x[1],Math.round(hav(a[1],a[2],b[1],b[2])*10)/10,x[3]]); });
   const fl={}; P.fl.forEach(x=>fl[K(x[0],x[1])]=x[3]); o.s.forEach(x=>{ const f=fl[K(x[0],x[1])]; if(f!=null&&x[3]!==3&&x[3]!==4) x[3]=f; });
   P.br.forEach(([k,ob,nb])=>{ if(o.p[k]&&o.p[k][4]===ob) o.p[k][4]=nb; }); }
-function saveMV(){ try{ localStorage.setItem(LS_KEY+'_mv',JSON.stringify({v:MV.v,p:MV.p,s:MV.s,tb:MV.tb||[]})); }catch(e){ alert('Không lưu được dữ liệu trung thế vào trình duyệt.'); } mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]).filter(x=>x[0]!=null); }
+function saveMV(){ setTimeout(syMark,0); try{ localStorage.setItem(LS_KEY+'_mv',JSON.stringify({v:MV.v,p:MV.p,s:MV.s,tb:MV.tb||[]})); }catch(e){ alert('Không lưu được dữ liệu trung thế vào trình duyệt.'); } mvIdx=MV.p.map((p,k)=>[p[1],p[2],k]).filter(x=>x[0]!=null); }
 function mvAfter(k){ const p=MV.p[k]; setTimeout(()=>{linkTBA();drawLinks();},0); MV.s.forEach(s=>{ if(s[0]===k||s[1]===k){ const a=MV.p[s[0]],b=MV.p[s[1]]; s[2]=Math.round(hav(a[1],a[2],b[1],b[2])*10)/10; } }); saveMV(); saveDB(); drawMV(); map.closePopup(); if($('#p_mv').style.display!=='none') renderMV(); }
 async function editMV(k){ const p=MV.p[k]; if(!(await requireEdit())) return; const los=[...new Set(MV.p.map(x=>x[3]))].sort();
   formDlg('Sửa cột trung thế '+p[0],[{k:'name',label:'Tên cột',v:p[0]},{k:'lo',label:'Lộ/nhánh (loCapDien)',v:p[3],list:los},{k:'br',label:'Nhánh theo tên',v:p[4]},{k:'lat',label:'Vĩ độ',v:p[1],type:'number'},{k:'lon',label:'Kinh độ',v:p[2],type:'number'},{k:'cao',label:'Chiều cao (m)',v:p[6]??'',type:'number'},{k:'sl',label:'Số lượng cột',v:p[7]??'',type:'number'},{k:'loai',label:'Mã loại cột',v:p[5]??'',type:'number'},{k:'ts',label:'Tài sản',v:p[8],opts:['Điện lực','Khách hàng','']},{k:'tt',label:'Trạng thái',v:p[9]?'Dự kiến':'Hiện có',opts:['Hiện có','Dự kiến']}],v=>{
@@ -1602,7 +1603,7 @@ async function makeRecovery(){ const c=genCode(); DB.rc=await pwHash('RC|'+c.rep
 async function setPassword(first){
   const p1=await askPw(first?'Tạo mật khẩu sửa dữ liệu (ít nhất 4 ký tự)':'Mật khẩu mới (ít nhất 4 ký tự)',true); if(p1==null) return false; if(p1.length<4){alert('Mật khẩu quá ngắn.');return false;}
   const p2=await askPw('Nhập lại mật khẩu',true); if(p2==null) return false; if(p1!==p2){alert('Hai lần nhập không khớp.');return false;}
-  DB.pw=await pwHash(p1); saveDB(); logHis({ten:'',ma:''},'','Mật khẩu','','đặt/đổi mật khẩu');
+  DB.pw=await pwHash(p1); await sySetTok(p1); saveDB(); logHis({ten:'',ma:''},'','Mật khẩu','','đặt/đổi mật khẩu');
   if(first||!DB.rc||confirm('Tạo mã khôi phục mới? (mã cũ sẽ hết hiệu lực)')) await makeRecovery(); else toast('Đã lưu mật khẩu.'); return true; }
 async function changePassword(){ if(DB.pw&&!(await requireEdit())) return;
   if(DB.pw&&!confirm('Bấm OK để ĐỔI MẬT KHẨU.\nBấm Huỷ để chỉ tạo MÃ KHÔI PHỤC mới.')){ await makeRecovery(); return; }
@@ -1617,6 +1618,7 @@ async function requireEdit(){
   if(!DB.pw){ if(!confirm('Phần mềm chưa có mật khẩu sửa. Tạo mật khẩu ngay?')) return false; if(!(await setPassword(true))) return false; unlockedUntil=Date.now()+30*60000; lockUI(); return true; }
   const p=await askPw('Nhập mật khẩu để sửa dữ liệu'); if(p==null) return false;
   if(await pwHash(p)!==DB.pw){ alert('Sai mật khẩu.'); return false; }
+  await sySetTok(p);
   unlockedUntil=Date.now()+30*60000; lockUI(); toast('🔓 Đã mở chế độ sửa (tự khoá sau 30 phút không sửa)'); return true; }
 async function toggleLock(){ if(isUnlocked()){ unlockedUntil=0; lockUI(); toast('🔒 Đã khoá'); } else await requireEdit(); }
 function askPw(title,noForgot){ return new Promise(res=>{ const m=$('#modal'); m.innerHTML=`<div class=mbox><h3>${esc(title)}</h3><input type=password id=pwIn style="width:100%" autocomplete="off"><div class=row style="justify-content:space-between;margin-top:10px">${noForgot?'<span></span>':'<a href=# id=pwFg style="font-size:13px">Quên mật khẩu?</a>'}<span><button class=g id=pwNo>Huỷ</button> <button id=pwOk>OK</button></span></div></div>`; m.style.display='flex'; if(!noForgot) $('#pwFg').onclick=e=>{e.preventDefault(); m.style.display='none'; res(null); setTimeout(forgotPw,50);};
@@ -1776,11 +1778,13 @@ function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createOb
 function saveHTML(){ // nhúng dữ liệu hiện tại vào file
   const strip=stripStations();
   let html=TPL; const s=html.indexOf('/*EMBED_START*/'),e=html.indexOf('/*EMBED_END*/');
-  html=html.slice(0,s)+'/*EMBED_START*/const EMBED='+JSON.stringify({stations:strip,wires:DB.wires,marks:DB.marks||[],tl:DB.tl||[],mv:MV?{v:MV.v,p:MV.p,s:MV.s,tb:MV.tb||[]}:(EMBED.mv||null),his:HIS.slice(-5000),pw:DB.pw||'',rc:DB.rc||'',pmisTBA:EMBED.pmisTBA||[]})+';'+html.slice(e);
+  html=html.slice(0,s)+'/*EMBED_START*/const EMBED='+JSON.stringify({stations:strip,wires:DB.wires,marks:DB.marks||[],tl:DB.tl||[],mv:MV?{v:MV.v,p:MV.p,s:MV.s,tb:MV.tb||[]}:(EMBED.mv||null),his:HIS.slice(-5000),pw:DB.pw||'',rc:DB.rc||'',pmisTBA:EMBED.pmisTBA||[],sync:SY.url||''})+';'+html.slice(e);
   dl(new Blob([html],{type:'text/html'}),'index.html'); }
 
 /* ---------- start ---------- */
-window.addEventListener('load',()=>{
+window.addEventListener('load',async()=>{
+  try{ if(JSON.parse(localStorage.getItem(LS_SYNC)||'{}').url||EMBED.sync) toast('☁ Đang lấy dữ liệu mới nhất…'); }catch(e){}
+  await syBoot();
   loadDB(); if(!DB.marks&&EMBED.marks) DB.marks=EMBED.marks; initMV(); initPT(); initMap(); drawMarks(); drawTL(); drawMV(); drawKH(); map.on('zoomend',updMV);
   $$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t)); showTab('map');
   try{ if(localStorage.getItem(LS_KEY+'_side')==='0') sidePanel(false); }catch(e){}
@@ -1791,6 +1795,61 @@ window.addEventListener('load',()=>{
   $('#chkLbl').onchange=()=>{updVis();try{localStorage.setItem(LS_KEY+'_lbl',$('#chkLbl').checked?'1':'0');}catch(e){}}; $('#lblZ').onchange=updVis; $('#chkLen').onchange=()=>{updVis();try{localStorage.setItem(LS_KEY+'_len',$('#chkLen').checked?'1':'0');}catch(e){}}; try{ if(localStorage.getItem(LS_KEY+'_len')==='0') $('#chkLen').checked=false; }catch(e){} try{ if(localStorage.getItem(LS_KEY+'_lbl')==='0') $('#chkLbl').checked=false; }catch(e){}
   $('#mSearch').oninput=mapSearch; $('#dTBA').onchange=demTBA; $('#ktType').onchange=renderKT;
   $('#fileIn').onchange=e=>{ if(e.target.files.length) importFiles([...e.target.files]); e.target.value=''; };
+  try{ const v=JSON.parse(sessionStorage.getItem('LD04_TS_view')||'null'); if(v){ sessionStorage.removeItem('LD04_TS_view'); if(v.b&&map.setBearing) map.setBearing(v.b); map.setView(v.c,v.z,{animate:false}); } }catch(e){}
+  syUI(); if(window._syConf) setTimeout(()=>syConflict(window._syConf),800); else if(SY.dirty) setTimeout(()=>syPush(),3000);
+  setInterval(syPoll,60000);
 });
+
+/* ---------- Đồng bộ qua Google Apps Script ---------- */
+const LS_SYNC='LD04_TS_sync', LS_TOK='LD04_TS_tok', LS_DEV='LD04_TS_dev';
+let SY={url:'',rev:0,dirty:false,t:0}, SY_MUTE=false, SY_TIMER=null, SY_BUSY=false, SY_ERR='';
+function syLoad(){ try{ Object.assign(SY,JSON.parse(localStorage.getItem(LS_SYNC)||'{}')); }catch(e){} if(!SY.url&&EMBED.sync) SY.url=EMBED.sync; }
+function sySave(){ try{ localStorage.setItem(LS_SYNC,JSON.stringify(SY)); }catch(e){} syUI(); }
+const syTok=()=>{ try{ return localStorage.getItem(LS_TOK)||''; }catch(e){ return ''; } };
+function syDev(){ let d=''; try{ d=localStorage.getItem(LS_DEV)||''; }catch(e){} if(!d){ d=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'Điện thoại':'Máy tính')+' '+Math.random().toString(36).slice(2,6).toUpperCase(); try{localStorage.setItem(LS_DEV,d);}catch(e){} } return d; }
+async function sySetTok(pw){ const t=await pwHash('SYNC|'+pw); const old=syTok(); if(old&&old!==t&&SY.url){ try{ const r=await syPost({a:'rekey',tok:old,nt:t}); if(!r.ok) toast('⚠ Không đổi được khoá đồng bộ trên máy chủ'); }catch(e){ toast('⚠ Chưa đổi được khoá đồng bộ (mất mạng?)'); } } try{ localStorage.setItem(LS_TOK,t); }catch(e){} }
+function b64(buf){ const u=new Uint8Array(buf); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(s); }
+async function gz(str){ if(!window.CompressionStream) return {z:0,d:str}; const st=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip')); return {z:1,d:b64(await new Response(st).arrayBuffer())}; }
+async function gunz(o){ if(!o.z) return o.d; const bin=atob(o.d); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(st).text(); }
+function tmo(ms){ const c=new AbortController(); setTimeout(()=>c.abort(),ms); return c.signal; }
+async function syGet(a,ms){ const r=await fetch(SY.url+(SY.url.includes('?')?'&':'?')+'a='+a+'&_='+Date.now(),{signal:tmo(ms||15000),cache:'no-store'}); return await r.json(); }
+async function syPost(q,ms){ const r=await fetch(SY.url,{method:'POST',body:JSON.stringify(q),signal:tmo(ms||60000)}); return await r.json(); }
+function syPack(){ return JSON.stringify({db:localStorage.getItem(LS_KEY),mv:localStorage.getItem(LS_KEY+'_mv'),his:localStorage.getItem(LS_HIS)}); }
+async function syApply(o){ const s=JSON.parse(await gunz(o)); SY_MUTE=true; try{ if(s.db) localStorage.setItem(LS_KEY,s.db); if(s.mv) localStorage.setItem(LS_KEY+'_mv',s.mv); if(s.his) localStorage.setItem(LS_HIS,s.his); } finally{ SY_MUTE=false; } SY.rev=o.rev; SY.t=o.t; SY.dirty=false; sySave(); }
+function syMark(){ if(SY_MUTE||!SY.url||!syTok()) return; SY.dirty=true; sySave(); clearTimeout(SY_TIMER); SY_TIMER=setTimeout(()=>syPush(),4000); }
+async function syPush(force){ if(!SY.url||!syTok()||SY_BUSY) return; if(!SY.dirty&&!force) return; SY_BUSY=true; syUI('⏫ Đang gửi…');
+  try{ const d=await gz(syPack()); const r=await syPost({a:'put',tok:syTok(),base:SY.rev,force:!!force,dev:syDev(),z:d.z,data:d.d});
+    if(r.ok){ SY.rev=r.rev; SY.t=r.t; SY.dirty=false; SY_ERR=''; sySave(); }
+    else if(r.conflict){ SY_ERR=''; SY_BUSY=false; return syConflict(r); }
+    else if(r.err==='auth'){ SY_ERR='Sai khoá đồng bộ – mở 🔒 Sửa dữ liệu bằng mật khẩu đúng rồi bấm "Gửi ngay"'; try{localStorage.removeItem(LS_TOK);}catch(e){} }
+    else SY_ERR=r.err||'Lỗi máy chủ'; }
+  catch(e){ SY_ERR='Chưa gửi được (mất mạng?) – sẽ tự gửi lại'; clearTimeout(SY_TIMER); SY_TIMER=setTimeout(()=>syPush(),30000); }
+  SY_BUSY=false; syUI(); }
+async function syConflict(r){ const when=r.t?new Date(r.t).toLocaleString('vi-VN'):'';
+  const take=confirm(`Máy chủ có dữ liệu mới hơn (từ "${r.dev||'máy khác'}" lúc ${when}), trong khi máy này còn chỉnh sửa CHƯA GỬI.\n\nOK = lấy dữ liệu trên máy chủ (bỏ phần sửa chưa gửi của máy này)\nHuỷ = gửi dữ liệu máy này ĐÈ lên máy chủ\n\n(Máy chủ luôn giữ bản sao lưu các lần trước.)`);
+  if(take) return syPullReload(); return syPush(true); }
+async function syPullReload(){ try{ syUI('⏬ Đang tải…'); const o=await syGet('get',60000); await syApply(o); syReload(); }catch(e){ SY_ERR='Không tải được dữ liệu máy chủ'; syUI(); } }
+function syReload(){ try{ if(map) sessionStorage.setItem('LD04_TS_view',JSON.stringify({c:map.getCenter(),z:map.getZoom(),b:map.getBearing?map.getBearing():0})); }catch(e){} location.reload(); }
+async function syBoot(){ syLoad(); if(!SY.url) return; try{ const r=await syGet('rev',6000); if(r.rev>SY.rev){ if(SY.dirty) { window._syConf=r; return; } const o=await syGet('get',30000); await syApply(o); } }catch(e){ SY_ERR='Không kết nối được máy chủ – đang dùng dữ liệu trên máy'; } }
+async function syPoll(){ if(!SY.url||SY_BUSY||document.hidden) return; try{ const r=await syGet('rev',10000); SY_ERR=''; if(r.rev>SY.rev){ if(SY.dirty) return syConflict(r); if(DRAW||TOOL||srcFor||joinFrom!=null||$('#modal').style.display==='flex') return; toast('☁ Có cập nhật từ '+(r.dev||'máy khác')+' – đang tải…'); await syPullReload(); } else syUI(); }catch(e){} }
+function syUI(msg){ const b=$('#btnSync'); if(!b) return; if(!SY.url){ b.innerHTML='☁<span class=bt> Đồng bộ</span>'; b.className='hb'; b.title='Chưa bật đồng bộ'; return; }
+  const t=SY.t?new Date(SY.t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'';
+  b.innerHTML='☁<span class=bt> '+esc((msg||(SY_ERR?'⚠ Lỗi đồng bộ':SY.dirty?'Chờ gửi…':'Đã đồng bộ '+t)).replace(/^☁ /,''))+'</span>'; b.className='hb'+(SY_ERR?' syErr':SY.dirty?' syWait':' syOk'); b.title=SY_ERR||('Phiên bản dữ liệu máy chủ: '+SY.rev); }
+function openSync(){ const m=$('#modal'); const tok=!!syTok();
+  m.innerHTML=`<div class=mbox style="max-width:560px"><h3>☁ Đồng bộ dữ liệu giữa các máy</h3>
+  <p class=small>Dữ liệu sửa được lưu vào Google Drive của anh qua Google Apps Script. Máy khác tự nhận bản mới khi mở trang hoặc sau khoảng 1 phút.</p>
+  <label class=fl>Địa chỉ Web App (https://script.google.com/macros/s/…/exec)<input id=syUrl style="width:100%" value="${esc(SY.url)}" placeholder="dán địa chỉ /exec vào đây"></label>
+  <div class=small style="margin:6px 0">Trạng thái: <b>${SY.url?(SY_ERR?esc(SY_ERR):SY.dirty?'có chỉnh sửa chưa gửi':'đã đồng bộ'):'chưa bật'}</b> · bản dữ liệu số ${SY.rev||0}${SY.t?' · '+new Date(SY.t).toLocaleString('vi-VN'):''}<br>Máy này: ${esc(syDev())} · ${tok?'<b style="color:#2e7d32">được phép gửi chỉnh sửa</b>':'chỉ nhận (mở 🔒 Sửa dữ liệu bằng mật khẩu để được gửi)'}</div>
+  <div class=row style="flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class=g onclick="syOff()">Tắt đồng bộ</button><button class=g onclick="syPullReload()">⏬ Tải từ máy chủ</button><button class=g onclick="syNow()">⏫ Gửi ngay</button><button onclick="sySetup()">Lưu & kết nối</button><button class=g onclick="$('#modal').style.display='none'">Đóng</button></div></div>`; m.style.display='flex'; }
+async function sySetup(){ const u=$('#syUrl').value.trim(); if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)) return alert('Địa chỉ phải là link Web App của Google Apps Script (https://script.google.com/macros/s/…/exec)');
+  if(u!==SY.url){ SY={url:u,rev:0,dirty:false,t:0}; } let r; try{ r=await syGet('rev',15000); }catch(e){ return alert('Không kết nối được tới Web App. Kiểm tra lại link và quyền truy cập "Bất kỳ ai".'); }
+  $('#modal').style.display='none'; sySave();
+  if(r.rev>0){ if(confirm(`Máy chủ đã có dữ liệu (bản số ${r.rev}, từ ${r.dev||'?'}). Tải về máy này?\n(OK = tải về; Huỷ = giữ dữ liệu máy này, gửi đè lên máy chủ)`)) return syPullReload(); if(!(await requireEdit())) return; SY.dirty=true; sySave(); return syPush(true); }
+  if(!(await requireEdit())) return; if(!syTok()) return alert('Cần nhập mật khẩu sửa một lần để tạo khoá đồng bộ: bấm 🔒 Khoá rồi 🔒 Sửa dữ liệu, nhập mật khẩu, sau đó bấm ☁ → Gửi ngay.');
+  SY_MUTE=true; saveDB(); saveMV(); SY_MUTE=false; SY.dirty=true; sySave(); await syPush(true); toast(SY_ERR?'⚠ '+SY_ERR:'☁ Đã gửi dữ liệu lên máy chủ – các máy khác sẽ tự nhận'); }
+async function syNow(){ $('#modal').style.display='none'; if(!SY.url) return alert('Chưa nhập địa chỉ Web App'); if(!syTok()){ unlockedUntil=0; if(!(await requireEdit())) return; } SY_MUTE=true; saveDB(); saveMV(); SY_MUTE=false; SY.dirty=true; sySave(); await syPush(); if(!SY_ERR) toast('☁ Đã gửi'); }
+function syOff(){ if(!confirm('Tắt đồng bộ trên máy này? (dữ liệu trên máy vẫn giữ nguyên)')) return; SY={url:'',rev:0,dirty:false,t:0}; try{localStorage.removeItem(LS_SYNC);}catch(e){} EMBED.sync=''; $('#modal').style.display='none'; syUI(); }
+window.addEventListener('online',()=>{ if(SY.dirty) syPush(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syPoll(); });
 </script>
 </body></html>
