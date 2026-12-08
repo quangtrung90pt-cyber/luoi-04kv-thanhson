@@ -741,7 +741,7 @@ details summary{cursor:pointer;color:var(--b);margin:6px 0}
    <div class=row><button class=sm onclick="exportTrack('gpx')">Xuất GPX</button><button class=sm onclick="exportTrack('xlsx')">Xuất Excel vết + điểm</button><button class=sm onclick="clearTracks()">Xoá vết</button></div>
    <div class=small>Chú thích: nét đứt = cột đi chung nhiều lộ · đỏ đậm = khoảng cột dài · chấm vàng = cột cần kiểm tra. Bấm vào cột để chỉ đường, gán toạ độ GPS, sửa.</div>
   </details>
-  <div class=small style="text-align:right;color:#888;margin-top:6px">Phiên bản: <b id=verTag>08/12/2026 20:51</b></div>
+  <div class=small style="text-align:right;color:#888;margin-top:6px">Phiên bản: <b id=verTag>08/12/2026 21:30</b></div>
  </div></div></section>
 
 <section class=pane id=p_tba style="display:none"><div class=row><select id=selTBA></select><select id=selLo></select><input type=text id=fCot placeholder="Lọc số cột"><button class=g onclick="zoomTBA(curTBA)">🗺️ Xem bản đồ</button><button class=g onclick="exportOne()">⬇ Xuất Excel TBA</button><button class=g onclick="editTBA()">✏️ Sửa TBA</button><button class=sm onclick="delTBA()">Xoá TBA</button></div><div id=tbaBody></div></section>
@@ -1084,7 +1084,7 @@ async function linkManual(id){ const st=getSt(id); if(!(await requireEdit())) re
 /* ---------- TBA theo PMIS (npc_ht_trambienap): ngành điện + khách hàng ---------- */
 let PT=[], layKH=null;
 const PT_TEN=0,PT_LA=1,PT_LO=2,PT_MA=3,PT_NG=4,PT_TS=5,PT_NAM=6,PT_KIEU=7,PT_LOCAP=8;
-function initPT(){ PT=(EMBED.pmisTBA||[]).map(r=>r.slice()); matchPT(); }
+function initPT(){ PT=(EMBED.pmisTBA||[]).map(r=>r.slice()); const pos=DB.ptPos||{}; PT.forEach(r=>{ const v=pos[ptKey(r)]; if(v){ r[PT_LA]=v[0]; r[PT_LO]=v[1]; } }); matchPT(); }
 function matchPT(){
   DB.stations.forEach(st=>{ st.pm=null; });
   const byMa={}, byN={}; DB.stations.forEach(st=>{ if(st.ma) (byMa[st.ma]=byMa[st.ma]||[]).push(st); byN[NRM(st.ten)]=st; });
@@ -1095,7 +1095,7 @@ function matchPT(){
 }
 function ptInfo(i){ const r=PT[i]; return `Mã trạm PMIS: <b>${esc(r[PT_MA])||'–'}</b> · ${esc(r[PT_TS])}<br>Năm XD: ${r[PT_NAM]??'–'} · Kiểu trạm: ${esc(r[PT_KIEU])||'–'}<br>Lộ cấp điện (PMIS): <b>${esc(r[PT_LOCAP])||'–'}</b> · trạm nguồn ${esc(r[PT_NG])||'–'}`; }
 function ptPopup(i){ const r=PT[i]; const l=MV&&MV.ptLinks&&MV.ptLinks[i];
-  return `<b>${r[PT_TS]==='Khách hàng'?'🏢 TBA khách hàng':'▲ TBA ngành điện'}: ${esc(r[PT_TEN])}</b><br>${ptInfo(i)}<br>${l?`⚡ Điểm đấu: <b>${esc(srcLL(l).name)}</b> (${fm(l.d,0)} m, ${l.how==='tay'?'chỉ định tay':'tự động'})`:'<span class=bad>⚡ Chưa xác định điểm đấu</span>'}${r[PT_TS]!=='Khách hàng'?'<br><span class=small>Trạm ngành điện này chưa có dữ liệu cột 0,4kV trong phần mềm.</span>':''}<br>Toạ độ: ${r[PT_LA]}, ${r[PT_LO]}<div class=pbtn><button onclick="srcStart('pt',${i})">🔌 Đổi điểm đấu</button>${DB.mvLink&&DB.mvLink[ptKey(r)]?`<button onclick="srcAuto('pt',${i})">↺ Về nối tự động</button>`:''}<a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${r[PT_LA]},${r[PT_LO]}">🧭 Chỉ đường</a></div>`; }
+  return `<b>${r[PT_TS]==='Khách hàng'?'🏢 TBA khách hàng':'▲ TBA ngành điện'}: ${esc(r[PT_TEN])}</b><br>${ptInfo(i)}<br>${l?`⚡ Điểm đấu: <b>${esc(srcLL(l).name)}</b> (${fm(l.d,0)} m, ${l.how==='tay'?'chỉ định tay':'tự động'})`:'<span class=bad>⚡ Chưa xác định điểm đấu</span>'}${r[PT_TS]!=='Khách hàng'?'<br><span class=small>Trạm ngành điện này chưa có dữ liệu cột 0,4kV trong phần mềm.</span>':''}<br>Toạ độ: ${r[PT_LA]}, ${r[PT_LO]}<div class=pbtn><button onclick="srcStart('pt',${i})">🔌 Đổi điểm đấu</button>${DB.mvLink&&DB.mvLink[ptKey(r)]?`<button onclick="srcAuto('pt',${i})">↺ Về nối tự động</button>`:''}<button onclick="gpsMove('pt',${i})">📍 Đo GPS & dời TBA</button><button onclick="dragMove('pt',${i})">✋ Kéo để dời</button><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${r[PT_LA]},${r[PT_LO]}">🧭 Chỉ đường</a></div>`; }
 function mvByLo(lo){ // nhóm cột TT theo lộ cấp điện PMIS, lùi dần về lộ cha nếu không có
   if(!MV||!lo) return null; if(!MV._byLo){ MV._byLo={}; MV.p.forEach((p,k)=>{ (MV._byLo[p[3]]=MV._byLo[p[3]]||[]).push(k); }); }
   let x=lo; while(x){ if(MV._byLo[x]) return {lo:x,ks:MV._byLo[x],exact:x===lo}; const i=x.lastIndexOf('-'); if(i<0) break; x=x.slice(0,i); if(/^\d+$/.test(x)) break; } return null; }
@@ -1171,13 +1171,14 @@ async function ins04GPS(id,nm){ if(!window._gps) return alert('Chưa có vị tr
 
 /* ---------- Điều chỉnh vị trí cột ngoài hiện trường ---------- */
 // kind: '04' ref={id,nm} | 'mv' ref=k | 'tba' ref=id
-function posGet(kind,ref){ if(kind==='mv'){const p=MV.p[ref];return {la:p[1],lo:p[2],name:'cột trung thế '+p[0]};} const st=getSt(kind==='tba'?ref:ref.id);
+function posGet(kind,ref){ if(kind==='pt'){ const r=PT[ref]; return {la:r[PT_LA],lo:r[PT_LO],name:'TBA '+String(r[PT_TEN]).replace(/^TBA\s+/i,'')}; } if(kind==='mv'){const p=MV.p[ref];return {la:p[1],lo:p[2],name:'cột trung thế '+p[0]};} const st=getSt(kind==='tba'?ref:ref.id);
   if(kind==='tba') return {la:st.lat,lo:st.lon,name:'TBA '+st.ten}; const p=st.byName[ref.nm]; return {la:p.lat,lo:p.lon,name:'cột '+p.name+' (TBA '+st.ten+')'}; }
 let UNDO=[];
 function posSet(kind,ref,la,lo,how,noUndo){ la=+(+la).toFixed(7); lo=+(+lo).toFixed(7); const old=posGet(kind,ref);
   if(!noUndo){ UNDO.push({kind,ref:JSON.parse(JSON.stringify(ref)),la:old.la,lo:old.lo,name:old.name}); if(UNDO.length>30) UNDO.shift(); }
   const d=hav(old.la,old.lo,la,lo);
-  if(kind==='mv'){ const p=MV.p[ref]; logHis({ten:'Trung thế '+p[3],ma:''},p[0],'Toạ độ',`${p[1]},${p[2]}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); p[1]=la; p[2]=lo; mvAfter(ref); }
+  if(kind==='pt'){ const r=PT[ref]; logHis({ten:String(r[PT_TEN]).replace(/^TBA\s+/i,''),ma:r[PT_MA]||''},'TBA','Toạ độ TBA (PMIS)',`${r[PT_LA]},${r[PT_LO]}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); r[PT_LA]=la; r[PT_LO]=lo; DB.ptPos=DB.ptPos||{}; DB.ptPos[ptKey(r)]=[la,lo]; saveDB(); drawKH(); linkTBA(); drawLinks(); }
+  else if(kind==='mv'){ const p=MV.p[ref]; logHis({ten:'Trung thế '+p[3],ma:''},p[0],'Toạ độ',`${p[1]},${p[2]}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); p[1]=la; p[2]=lo; mvAfter(ref); }
   else if(kind==='tba'){ const st=getSt(ref); logHis(st,'TBA','Toạ độ TBA',`${st.lat},${st.lon}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); st.lat=la; st.lon=lo; afterEdit(st); }
   else { const st=getSt(ref.id),p=st.byName[ref.nm]; logHis(st,p.name,'Toạ độ',`${p.lat},${p.lon}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); p.lat=la; p.lon=lo; afterEdit(st); }
   updUndo(); toast(`Đã dời ${old.name} ${fm(d,1)} m (${how})`); }
