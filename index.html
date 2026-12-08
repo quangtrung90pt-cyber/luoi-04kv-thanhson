@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Lưới điện 0,4kV – Thanh Sơn</title>
+<title>Bản đồ lưới điện Thanh Sơn</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -680,7 +680,7 @@ table.t{border-collapse:collapse;width:100%;background:#fff;margin:6px 0;font-si
 button,select,input{font:inherit}button{background:var(--b);color:#fff;border:0;border-radius:5px;padding:6px 11px;cursor:pointer}button.sm{padding:2px 6px;background:#eef3fa;color:#123;border:1px solid var(--bd)}
 button.g{background:#fff;color:var(--b);border:1px solid var(--b)}select,input[type=text],input[type=number]{padding:5px;border:1px solid var(--bd);border-radius:5px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px;margin:8px 0}
-#p_map{padding:0;max-width:none}#mapWrap{position:relative;height:calc(100vh - 96px)}#map{position:absolute;inset:0}
+#p_map{padding:0;max-width:none}#mapWrap{position:relative;height:calc(100vh - 44px)}nav{display:none!important}header{padding:6px 12px}#map{position:absolute;inset:0}
 #mapSide{position:absolute;z-index:999;top:10px;left:54px;width:min(380px,calc(100% - 70px));background:#fffffff2;border-radius:8px;box-shadow:0 2px 10px #0004;padding:8px;max-height:calc(100% - 20px);overflow:auto}
 #mapMini{position:absolute;z-index:999;top:10px;left:54px;display:flex;gap:6px}#mapMini button{box-shadow:0 2px 8px #0004;padding:8px 12px}
 .chip{background:#e3f2fd;color:#0b4a8b;border-radius:14px;padding:3px 10px;font-size:13px}.chip b{cursor:pointer;margin-left:6px;color:#c62828}
@@ -696,12 +696,16 @@ button.g{background:#fff;color:var(--b);border:1px solid var(--b)}select,input[t
 .tlBox{width:20px;height:20px;border-radius:50%;background:#7b1fa2;color:#fff;border:2px solid #fff;text-align:center;line-height:16px;font-size:14px;box-shadow:0 0 3px #000}
 #btnLock{background:#fff;color:#0b4a8b;font-weight:600}#btnLock.unl{background:#ffd54f;color:#5d4037}
 #modal{display:none;position:fixed;inset:0;z-index:4000;background:#0008;align-items:center;justify-content:center;padding:12px}.mbox{background:#fff;border-radius:10px;padding:14px 16px;width:min(420px,100%);max-height:90vh;overflow:auto}.mbox h3{margin:0 0 10px}.fl{display:block;font-size:13px;color:#4b5a69;margin:6px 0}.fl input,.fl select{display:block;width:100%;margin-top:2px}
+.dragIc{width:34px;height:34px;border-radius:50%;background:#00e676;color:#003300;font-size:22px;line-height:32px;text-align:center;border:2px solid #fff;box-shadow:0 0 6px #000;cursor:move}
+.hb{background:#ffffff22;color:#fff;border:1px solid #ffffff66}
+@media(max-width:700px){header{flex-wrap:nowrap;gap:6px}header .s,.bt,#saveState{display:none!important}header h1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.hb{padding:4px 7px;font-size:12px}#btnLock,#btnUndo{padding:4px 7px;font-size:12px}#mapWrap{height:calc(100vh - 40px)}}
+.mbox.hisBox{width:min(1100px,100%);max-height:92vh}
 .pbtn{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}.pbtn button,.pbtn a{font-size:12px;padding:3px 6px;background:#eef3fa;color:#123;border:1px solid var(--bd);border-radius:4px;text-decoration:none}
 #toast{display:none;position:fixed;z-index:3000;left:50%;bottom:24px;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 2px 10px #0006;max-width:90%}
 details summary{cursor:pointer;color:var(--b);margin:6px 0}
 @media(max-width:700px){#mapSide{left:8px;top:auto;bottom:8px;width:calc(100% - 16px);max-height:45%}.k{min-width:44%}}
 </style></head><body>
-<header><h1>⚡ Lưới điện hạ thế 0,4kV – Thanh Sơn</h1><span class=s>Theo dõi TBA, lộ, cột, chiều dài đường dây · định vị GPS khi đi kiểm tra</span><span class=s id=saveState style="margin-left:auto"></span><button id=btnLock onclick="toggleLock()">🔒 Sửa dữ liệu</button></header>
+<header><h1>⚡ Bản đồ lưới điện Thanh Sơn</h1><span class=s>Bản đồ lưới điện · định vị GPS khi đi kiểm tra</span><span class=s id=saveState style="margin-left:auto"></span><button class=hb onclick="saveHTML()" title="Lưu toàn bộ dữ liệu đang có (kể cả chỉnh sửa) thành file index.html để đưa lên GitHub">💾<span class=bt> Lưu file HTML</span></button><button class=hb onclick="openHis()">🕘<span class=bt> Lịch sử</span></button><button class=hb onclick="changePassword()">🔑<span class=bt> Mật khẩu</span></button><button id=btnUndo onclick="undoMove()" style="display:none;background:#fff;color:#0b4a8b">↩ Hoàn tác dời cột</button><button id=btnLock onclick="toggleLock()">🔒 Sửa dữ liệu</button></header>
 <nav><button class="tab on" data-t=tong>📊 Tổng quan</button><button class=tab data-t=map>🗺️ Bản đồ & GPS</button><button class=tab data-t=tba>🏭 TBA & Lộ</button><button class=tab data-t=dem>📏 Đếm cột & chiều dài</button><button class=tab data-t=mv>⚡ Trung thế</button><button class=tab data-t=pt>🏢 TBA (PMIS)</button><button class=tab data-t=tl>⊗ Tách lèo</button><button class=tab data-t=kt>⚠️ Kiểm tra dữ liệu</button><button class=tab data-t=dl>📥 Dữ liệu</button></nav>
 
 <section class=pane id=p_tong><div class=kpi id=kpi></div>
@@ -826,6 +830,7 @@ function loadDB(){
   if(!DB.tl) DB.tl=EMBED.tl||[];
   if(!DB.pw&&EMBED.pw) DB.pw=EMBED.pw;
   try{HIS=JSON.parse(localStorage.getItem(LS_HIS)||'[]');}catch(e){HIS=[];}
+  if(EMBED.his&&EMBED.his.length){ const key=h=>h.t+'|'+h.cot+'|'+h.field; const seen=new Set(HIS.map(key)); EMBED.his.forEach(h=>{ if(!seen.has(key(h))) HIS.push(h); }); HIS.sort((a,b)=>a.t<b.t?-1:1); }
   DB.stations.forEach(buildTopo); reindex();
 }
 function stripStations(){ return DB.stations.map(st=>({ma:st.ma,ten:st.ten,xa:st.xa||'',file:st.file,tlat:st.lat,tlon:st.lon,rows:st.poles.flatMap(p=>(p.malo.length?p.malo:['']).map(ml=>[ml,p.name,p.lat,p.lon,p.wire]))})); }
@@ -910,7 +915,7 @@ function stats(st){ let n=st.poles.length,len=0,wires={},errs=0,long=0; const LI
 function loStats(st,lo){ let n=0,len=0,sh=0,main=0,br=0,w={}; st.poles.forEach(p=>{ if(!p.los.includes(lo))return; n++; if(p.len!=null){ len+=p.len; if(p.los.length>1) sh+=p.len; if(p.pp&&p.pp.tk.length>1) br+=p.len; else main+=p.len; w[p.wire||'(trống)']=(w[p.wire||'(trống)']||0)+p.len; } }); return {n,len,sh,main,br,w}; }
 
 /* ---------- Tabs ---------- */
-function showTab(t){ $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); $$('.pane').forEach(p=>p.style.display=p.id==='p_'+t?'':'none');
+function showTab(t){ t='map'; $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); $$('.pane').forEach(p=>p.style.display=p.id==='p_'+t?'':'none');
   if(t==='map'){ setTimeout(()=>{map.invalidateSize(); if(!mapDrawn) drawMap();},50);} if(t==='tong') renderTong(); if(t==='tba') renderTBA(); if(t==='kt') renderKT(); if(t==='dl') renderDL(); if(t==='dem') initDem(); if(t==='tl') renderTL(); if(t==='mv') renderMV(); if(t==='pt') renderPT(); }
 
 /* ---------- Tổng quan ---------- */
@@ -947,11 +952,8 @@ async function editMV(k){ const p=MV.p[k]; if(!(await requireEdit())) return; co
     const nv=[v.name,la,lo,v.lo,v.br,v.loai===''?null:+v.loai,v.cao===''?null:+v.cao,v.sl===''?null:+v.sl,v.ts]; const lab=['Tên cột','Vĩ độ','Kinh độ','Lộ/nhánh','Nhánh','Loại cột','Chiều cao','SL cột','Tài sản'];
     nv.forEach((x,i)=>{ if(String(p[i]??'')!==String(x??'')) logHis({ten:'Trung thế '+p[3],ma:''},p[0],lab[i],p[i]??'',x??''); });
     MV.p[k]=nv; mvAfter(k); toast('Đã lưu cột trung thế '+nv[0]); }); }
-async function gpsAssignMV(k){ const p=MV.p[k]; if(!window._gps) return alert('Chưa có vị trí GPS – bấm "📍 Tôi đang ở cột nào?" khi đứng tại chân cột.'); if(!(await requireEdit())) return;
-  const d=hav(p[1],p[2],_gps.la,_gps.lo); if(!confirm(`Gán toạ độ cột trung thế ${p[0]} = vị trí hiện tại (±${Math.round(_gps.acc)} m)?\nDịch chuyển ${fm(d,1)} m.`)) return;
-  logHis({ten:'Trung thế '+p[3],ma:''},p[0],'Toạ độ',`${p[1]},${p[2]}`,`${_gps.la.toFixed(7)},${_gps.lo.toFixed(7)} (GPS)`); p[1]=+_gps.la.toFixed(7); p[2]=+_gps.lo.toFixed(7); mvAfter(k); toast('Đã cập nhật toạ độ '+p[0]); }
 function mvPopup(k){ const p=MV.p[k]; const nb=MV.s.filter(s=>s[0]===k||s[1]===k).map(s=>{const o=s[0]===k?s[1]:s[0];return `${esc(MV.p[o][0])} (${fm(s[2],0)} m)`;});
-  return `<b>⚡ Cột trung thế ${esc(p[0])}</b><br>Lộ/nhánh: <b>${esc(p[3])}</b> · ${esc(p[4])}<br>Cao ${p[6]??'?'} m · ${p[7]??'?'} cột · mã loại cột ${p[5]??'?'}<br>Tài sản: ${esc(p[8])}<br>Nối với: ${nb.join(', ')||'–'}<br>Toạ độ: ${p[1]}, ${p[2]}<div class=pbtn><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${p[1]},${p[2]}">🧭 Chỉ đường</a><button onclick="editMV(${k})">✏️ Sửa</button><button onclick="gpsAssignMV(${k})">📍 Gán vị trí GPS</button><button onclick="mvJoinStart(${k})">🔗 Nối với cột khác</button><button onclick="mvDelPole(${k})">🗑 Xoá cột</button></div>`; }
+  return `<b>⚡ Cột trung thế ${esc(p[0])}</b><br>Lộ/nhánh: <b>${esc(p[3])}</b> · ${esc(p[4])}<br>Cao ${p[6]??'?'} m · ${p[7]??'?'} cột · mã loại cột ${p[5]??'?'}<br>Tài sản: ${esc(p[8])}<br>Nối với: ${nb.join(', ')||'–'}<br>Toạ độ: ${p[1]}, ${p[2]}<div class=pbtn><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${p[1]},${p[2]}">🧭 Chỉ đường</a><button onclick="editMV(${k})">✏️ Sửa</button><button onclick="gpsAssignMV(${k})">📍 Đo GPS & dời cột</button><button onclick="dragMove('mv',${k})">✋ Kéo để dời</button><button onclick="mvJoinStart(${k})">🔗 Nối với cột khác</button><button onclick="mvDelPole(${k})">🗑 Xoá cột</button></div>`; }
 function drawMV(){
   if(!layMV){ layMV=L.layerGroup(); } layMV.clearLayers(); if(!MV) return;
   MV.s.forEach((s,si)=>{ const a=MV.p[s[0]],b=MV.p[s[1]]; if(!a||!b) return; if(s[3]!==2) L.polyline([[a[1],a[2]],[b[1],b[2]]],{color:'#000',weight:7,opacity:.35,interactive:false}).addTo(layMV);
@@ -1089,6 +1091,69 @@ async function ins04(id,nm,la,lo){ if(!(await requireEdit())) return; const st=g
   afterEdit(st); map.closePopup(); const np=st.byName[n2]; toast(np&&p.parent===n2?`Đã chèn cột ${n2}: ${par} → ${n2} → ${nm}`:`Đã thêm cột ${n2}. Kiểm tra lại: ${nm} đang nối từ ${p.parent}`); }
 async function ins04GPS(id,nm){ if(!window._gps) return alert('Chưa có vị trí GPS – bấm "📍 Tôi đang ở cột nào?" khi đứng tại chân cột mới.'); await ins04(id,nm,_gps.la,_gps.lo); }
 
+
+/* ---------- Điều chỉnh vị trí cột ngoài hiện trường ---------- */
+// kind: '04' ref={id,nm} | 'mv' ref=k | 'tba' ref=id
+function posGet(kind,ref){ if(kind==='mv'){const p=MV.p[ref];return {la:p[1],lo:p[2],name:'cột trung thế '+p[0]};} const st=getSt(kind==='tba'?ref:ref.id);
+  if(kind==='tba') return {la:st.lat,lo:st.lon,name:'TBA '+st.ten}; const p=st.byName[ref.nm]; return {la:p.lat,lo:p.lon,name:'cột '+p.name+' (TBA '+st.ten+')'}; }
+let UNDO=[];
+function posSet(kind,ref,la,lo,how,noUndo){ la=+(+la).toFixed(7); lo=+(+lo).toFixed(7); const old=posGet(kind,ref);
+  if(!noUndo){ UNDO.push({kind,ref:JSON.parse(JSON.stringify(ref)),la:old.la,lo:old.lo,name:old.name}); if(UNDO.length>30) UNDO.shift(); }
+  const d=hav(old.la,old.lo,la,lo);
+  if(kind==='mv'){ const p=MV.p[ref]; logHis({ten:'Trung thế '+p[3],ma:''},p[0],'Toạ độ',`${p[1]},${p[2]}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); p[1]=la; p[2]=lo; mvAfter(ref); }
+  else if(kind==='tba'){ const st=getSt(ref); logHis(st,'TBA','Toạ độ TBA',`${st.lat},${st.lon}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); st.lat=la; st.lon=lo; afterEdit(st); }
+  else { const st=getSt(ref.id),p=st.byName[ref.nm]; logHis(st,p.name,'Toạ độ',`${p.lat},${p.lon}`,`${la},${lo} (${how}, dời ${fm(d,1)} m)`); p.lat=la; p.lon=lo; afterEdit(st); }
+  updUndo(); toast(`Đã dời ${old.name} ${fm(d,1)} m (${how})`); }
+function updUndo(){ const b=$('#btnUndo'); if(!b) return; b.style.display=UNDO.length?'':'none'; b.textContent=innerWidth<700?'↩':'↩ Hoàn tác dời cột'; b.title=UNDO.length?'Hoàn tác: '+UNDO[UNDO.length-1].name:''; }
+async function undoMove(){ const u=UNDO[UNDO.length-1]; if(!u) return; if(!(await requireEdit())) return; if(!confirm('Hoàn tác vị trí của '+u.name+'?')) return; UNDO.pop(); posSet(u.kind,u.ref,u.la,u.lo,'hoàn tác',true); updUndo(); }
+// đo GPS trung bình (trọng số 1/sai số²)
+function measureAvg(sec){ return new Promise(res=>{ if(!('geolocation' in navigator)) return res(null);
+  const box=$('#modal'); let pts=[]; const t0=Date.now();
+  box.innerHTML=`<div class=mbox><h3>📍 Đang đo vị trí…</h3><p>Đứng sát chân cột, giữ máy yên.</p><div id=mvProg class=small>Chờ tín hiệu GPS…</div><div class=row style="justify-content:flex-end;margin-top:10px"><button class=g id=maStop>Dừng & dùng kết quả</button><button class=g id=maNo>Huỷ</button></div></div>`; box.style.display='flex';
+  let done=false; const fin=ok=>{ if(done) return; done=true; navigator.geolocation.clearWatch(w); clearInterval(t); box.style.display='none';
+    if(!ok||!pts.length) return res(null); pts.sort((a,b)=>a.acc-b.acc); const keep=pts.slice(0,Math.max(1,Math.ceil(pts.length*0.7)));
+    let W=0,la=0,lo=0; keep.forEach(p=>{const w=1/Math.max(p.acc,1)**2; W+=w; la+=p.la*w; lo+=p.lo*w;}); la/=W; lo/=W;
+    const spread=Math.max(...keep.map(p=>hav(la,lo,p.la,p.lo))); res({la,lo,acc:keep[0].acc,n:pts.length,spread}); };
+  const w=navigator.geolocation.watchPosition(p=>{ pts.push({la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy}); const best=Math.min(...pts.map(x=>x.acc)); $('#mvProg').innerHTML=`${pts.length} lần đo · sai số tốt nhất ±${fm(best)} m · còn ${Math.max(0,Math.ceil(sec-(Date.now()-t0)/1000))} s`; },()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:sec*1000+5000});
+  const t=setInterval(()=>{ if((Date.now()-t0)/1000>=sec) fin(true); },500);
+  $('#maStop').onclick=()=>fin(true); $('#maNo').onclick=()=>fin(false); }); }
+let prevLay=null;
+function preview(old,nw){ if(prevLay) map.removeLayer(prevLay); prevLay=L.layerGroup([L.circleMarker([old.la,old.lo],{radius:9,color:'#9e9e9e',weight:3,fill:false}),L.circleMarker([nw.la,nw.lo],{radius:9,color:'#00e676',weight:3,fillColor:'#00e676',fillOpacity:.4}),L.polyline([[old.la,old.lo],[nw.la,nw.lo]],{color:'#00e676',weight:2,dashArray:'4 4'})]).addTo(map); map.fitBounds(L.latLngBounds([[old.la,old.lo],[nw.la,nw.lo]]).pad(2),{maxZoom:20}); }
+async function gpsMove(kind,ref){ if(!(await requireEdit())) return; map.closePopup();
+  const m=await measureAvg(12); if(!m) return toast('Không lấy được vị trí GPS – bật GPS, cho phép quyền vị trí rồi thử lại');
+  const old=posGet(kind,ref); preview(old,m); const d=hav(old.la,old.lo,m.la,m.lo);
+  const warn=(m.acc>10?`\n⚠ Sai số GPS ±${Math.round(m.acc)} m (lớn) – nên ra chỗ thoáng và đo lại.`:'')+(m.spread>8?`\n⚠ Các lần đo dao động ${Math.round(m.spread)} m.`:'')+(d>300?`\n⚠ Dời xa ${Math.round(d)} m – kiểm tra có đứng đúng cột không.`:'');
+  setTimeout(()=>{ if(confirm(`Cập nhật vị trí ${old.name}?\nĐo ${m.n} lần, sai số tốt nhất ±${fm(m.acc)} m.\nDời ${fm(d,1)} m so với vị trí cũ (xanh = mới, xám = cũ).${warn}`)) posSet(kind,ref,m.la,m.lo,'GPS ±'+Math.round(m.acc)+'m'); if(prevLay){map.removeLayer(prevLay);prevLay=null;} },300); }
+let dragMk=null;
+async function dragMove(kind,ref){ if(!(await requireEdit())) return; map.closePopup(); if(dragMk) map.removeLayer(dragMk);
+  const old=posGet(kind,ref); const ln=L.polyline([[old.la,old.lo],[old.la,old.lo]],{color:'#00e676',weight:2,dashArray:'4 4'}).addTo(map);
+  dragMk=L.marker([old.la,old.lo],{draggable:true,autoPan:true,icon:L.divIcon({className:'',html:'<div class=dragIc>✥</div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
+  map.setView([old.la,old.lo],Math.max(map.getZoom(),19)); toast('Kéo biểu tượng ✥ tới đúng vị trí cột trên ảnh vệ tinh, rồi thả tay');
+  dragMk.on('drag',e=>{ const ll=e.target.getLatLng(); ln.setLatLngs([[old.la,old.lo],ll]); dragMk.bindTooltip(fm(hav(old.la,old.lo,ll.lat,ll.lng),1)+' m',{permanent:true,direction:'top'}).openTooltip(); });
+  dragMk.on('dragend',e=>{ const ll=e.target.getLatLng(); const d=hav(old.la,old.lo,ll.lat,ll.lng);
+    setTimeout(()=>{ if(confirm(`Dời ${old.name} ${fm(d,1)} m tới vị trí vừa thả?`)){ posSet(kind,ref,ll.lat,ll.lng,'kéo thả'); map.removeLayer(dragMk); map.removeLayer(ln); dragMk=null; }
+      else if(!confirm('Tiếp tục kéo để chỉnh lại? (Huỷ = thoát, giữ vị trí cũ)')){ map.removeLayer(dragMk); map.removeLayer(ln); dragMk=null; } },50); }); }
+// giữ tên cũ cho các nút đang dùng
+function gpsAssign(id,nm){ return gpsMove('04',{id,nm}); }
+function gpsAssignMV(k){ return gpsMove('mv',k); }
+function gpsAssignTBA(id){ return gpsMove('tba',id); }
+
+
+/* ---------- Lịch sử chỉnh sửa (truy vết) ---------- */
+function hisLL(h){ const m=String(h.new||'').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/)||String(h.old||'').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/); return m?[+m[1],+m[2]]:null; }
+function hisGo(i){ const h=HIS[i]; const ll=hisLL(h); closeHis();
+  if(ll){ map.setView(ll,19); L.popup().setLatLng(ll).setContent(`<b>${esc(h.field)}</b> – ${esc(h.tba)} ${esc(h.cot)}<br>${new Date(h.t).toLocaleString('vi-VN')}<br>Cũ: ${esc(h.old)}<br>Mới: ${esc(h.new)}`).openOn(map); return; }
+  const st=DB.stations.find(s=>s.ten===h.tba); if(st&&h.cot&&st.byName[h.cot]) return zoomPole(st.id,h.cot); if(st) return zoomTBA(st.id);
+  const k=MV?MV.p.findIndex(p=>p[0]===h.cot):-1; if(k>=0) return zoomMV(k); toast('Không xác định được vị trí của mục này'); }
+function openHis(){ const m=$('#modal'); m.innerHTML=`<div class="mbox hisBox"><div class=row style="justify-content:space-between"><h3 style="margin:0">🕘 Lịch sử chỉnh sửa</h3><button class=g onclick="closeHis()">✕ Đóng</button></div>
+  <div class=row><input type=text id=hisQ placeholder="Lọc theo TBA, cột, nội dung…" oninput="renderHis()" style="flex:1"><select id=hisF onchange="renderHis()"><option value="">Mọi loại</option>${[...new Set(HIS.map(h=>h.field))].map(f=>`<option>${esc(f)}</option>`).join('')}</select><button class=g onclick="hisExport()">⬇ Excel</button></div><div id=hisList></div></div>`; m.style.display='flex'; renderHis(); }
+function closeHis(){ $('#modal').style.display='none'; }
+function renderHis(){ const q=($('#hisQ').value||'').toLowerCase(), f=$('#hisF').value;
+  const r=HIS.map((h,i)=>({h,i})).filter(o=>(!f||o.h.field===f)&&(!q||(o.h.tba+' '+o.h.cot+' '+o.h.field+' '+o.h.old+' '+o.h.new).toLowerCase().includes(q))).reverse();
+  $('#hisList').innerHTML=r.length?`<p class=small>${r.length} lần sửa (mới nhất ở trên)</p><table class=t><tr><th>Thời gian</th><th>TBA / lộ</th><th>Cột</th><th>Nội dung</th><th>Cũ</th><th>Mới</th><th></th></tr>`+r.slice(0,1000).map(o=>`<tr><td class=small>${new Date(o.h.t).toLocaleString('vi-VN')}</td><td>${esc(o.h.tba)}</td><td><b>${esc(o.h.cot)}</b></td><td>${esc(o.h.field)}</td><td class=small>${esc(o.h.old)}</td><td class=small>${esc(o.h.new)}</td><td><button class=sm onclick="hisGo(${o.i})">🗺️</button></td></tr>`).join('')+'</table>':'<p class=small>Chưa có lần sửa nào trên máy này.</p>'; }
+function hisExport(){ const r=[['Thời gian','TBA / lộ','Mã trạm','Cột','Nội dung','Giá trị cũ','Giá trị mới']].concat(HIS.map(h=>[new Date(h.t).toLocaleString('vi-VN'),h.tba,h.ma,h.cot,h.field,String(h.old??''),String(h.new??'')]));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r),'Lich su sua'); XLSX.writeFile(wb,'LichSuSua_LuoiDien_ThanhSon.xlsx'); }
+
 /* ---------- Tách lèo ---------- */
 let layTL=null;
 function drawTL(){ if(!layTL) layTL=L.layerGroup().addTo(map); layTL.clearLayers();
@@ -1150,12 +1215,12 @@ function popPole(st,p,m){
   const q=p.parent==='TBA'?'TBA':p.parent;
   const h=`<b>Cột ${esc(p.name)}</b> – TBA ${esc(st.ten)} (${esc(st.xa)})<br>Lộ: ${p.los.join(', ')}${p.los.length>1?' (cột đi chung)':''}<br>Dây: ${esc(p.wire)}<br>Cột trước: ${esc(q)} · khoảng cột <b>${fm(p.len,1)} m</b><br>Nhánh sau: ${p.ch.length?esc(p.ch.join(', ')):'–'}<br>${p.err?`<span class=bad>⚠ ${esc(p.err)}</span><br>`:''}Toạ độ: ${p.lat?.toFixed(6)}, ${p.lon?.toFixed(6)}
   <div class=pbtn><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}">🧭 Chỉ đường</a>
-  <button onclick="setFrom('${st.id}','${p.name}')">Từ cột</button><button onclick="setTo('${st.id}','${p.name}')">Đến cột</button>
-  <button onclick="gpsAssign('${st.id}','${p.name}')">📍 Gán vị trí GPS</button><button onclick="editPole('${st.id}','${p.name}')">✏️ Sửa</button></div>`;
+
+  <button onclick="gpsAssign('${st.id}','${p.name}')">📍 Đo GPS & dời cột</button><button onclick="dragMove('04',{id:'${st.id}',nm:'${p.name}'})">✋ Kéo để dời</button><button onclick="editPole('${st.id}','${p.name}')">✏️ Sửa</button></div>`;
   L.popup().setLatLng([p.lat,p.lon]).setContent(h).openOn(map);
 }
 function popTBA(st,m){ const s=stats(st);
-  L.popup().setLatLng([st.lat,st.lon]).setContent(`<b>TBA ${esc(st.ten)}</b> – xã ${esc(st.xa)}<br>${esc(st.ma)||'(chưa có mã trạm)'}<br>${s.lo} lộ · ${s.n} cột · ${fm(s.len)} m<br>${(()=>{const l=MV&&MV.links&&MV.links[st.id]; if(!l) return '<span class=bad>⚡ Chưa nối với lưới trung thế</span><br>'; const p=MV.p[l.k]; return `⚡ Nguồn: lộ <b>${esc(p[3])}</b>, cột <b>${esc(p[0])}</b> (${fm(l.d,0)} m, nối theo ${l.how==='PMIS'?'lộ cấp điện PMIS':l.how==='tên'?'tên nhánh':l.how==='tay'?'chỉ định tay':'khoảng cách'})<br>`;})()}${st.pm!=null?ptInfo(st.pm)+(st.lat!=null&&hav(st.lat,st.lon,PT[st.pm][PT_LA],PT[st.pm][PT_LO])>50?`<br><span class=bad>⚠ Toạ độ TBA lệch ${fm(hav(st.lat,st.lon,PT[st.pm][PT_LA],PT[st.pm][PT_LO]),0)} m so với PMIS</span>`:'')+'<br>':'<span class=small>Không tìm thấy trạm này trong file PMIS</span><br>'}${st.warn.map(w=>'<span class=bad>⚠ '+esc(w)+'</span>').join('<br>')}<div class=pbtn><button onclick="openTBA('${st.id}')">Chi tiết</button><button onclick="linkManual('${st.id}')">🔗 Nối trung thế</button><button onclick="editTBA('${st.id}')">✏️ Sửa TBA</button><button onclick="gpsAssignTBA('${st.id}')">📍 Gán GPS cho TBA</button><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Chỉ đường</a></div>`).openOn(map); }
+  L.popup().setLatLng([st.lat,st.lon]).setContent(`<b>TBA ${esc(st.ten)}</b> – xã ${esc(st.xa)}<br>${esc(st.ma)||'(chưa có mã trạm)'}<br>${s.lo} lộ · ${s.n} cột · ${fm(s.len)} m<br>${(()=>{const l=MV&&MV.links&&MV.links[st.id]; if(!l) return '<span class=bad>⚡ Chưa nối với lưới trung thế</span><br>'; const p=MV.p[l.k]; return `⚡ Nguồn: lộ <b>${esc(p[3])}</b>, cột <b>${esc(p[0])}</b> (${fm(l.d,0)} m, nối theo ${l.how==='PMIS'?'lộ cấp điện PMIS':l.how==='tên'?'tên nhánh':l.how==='tay'?'chỉ định tay':'khoảng cách'})<br>`;})()}${st.pm!=null?ptInfo(st.pm)+(st.lat!=null&&hav(st.lat,st.lon,PT[st.pm][PT_LA],PT[st.pm][PT_LO])>50?`<br><span class=bad>⚠ Toạ độ TBA lệch ${fm(hav(st.lat,st.lon,PT[st.pm][PT_LA],PT[st.pm][PT_LO]),0)} m so với PMIS</span>`:'')+'<br>':'<span class=small>Không tìm thấy trạm này trong file PMIS</span><br>'}${st.warn.map(w=>'<span class=bad>⚠ '+esc(w)+'</span>').join('<br>')}<div class=pbtn><button onclick="linkManual('${st.id}')">🔗 Nối trung thế</button><button onclick="editTBA('${st.id}')">✏️ Sửa TBA</button><button onclick="gpsAssignTBA('${st.id}')">📍 Đo GPS & dời TBA</button><button onclick="dragMove('tba','${st.id}')">✋ Kéo để dời</button><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Chỉ đường</a></div>`).openOn(map); }
 function zoomTBA(id){ const st=getSt(id); showTab('map'); setTimeout(()=>{ const pts=st.poles.filter(p=>p.lat!=null).map(p=>[p.lat,p.lon]); if(st.lat)pts.push([st.lat,st.lon]); if(pts.length) map.fitBounds(pts,{padding:[30,30]}); },120); }
 function zoomPole(id,nm){ const st=getSt(id),p=st.byName[nm]; showTab('map'); setTimeout(()=>{ map.setView([p.lat,p.lon],19); popPole(st,p); },120); }
 let srchTBA=null;
@@ -1260,7 +1325,7 @@ function showWhere(pos,cnt){
    <div class=small>${ttMain?`Cách <b>${fm(tN.d,1)} m</b> về hướng ${dirName(bearing(la,lo,MV.p[tN.k][1],MV.p[tN.k][2]))} · nhánh ${esc(MV.p[tN.k][4])} · cao ${MV.p[tN.k][6]??'?'} m · ${esc(MV.p[tN.k][8])}<br>Cột 0,4kV gần nhất: ${esc(a.p.name)} (TBA ${esc(a.st.ten)}) cách ${fm(a.d,1)} m<br>`:`Cách <b>${fm(a.d,1)} m</b> về hướng ${dirName(bearing(la,lo,a.p.lat,a.p.lon))} · lộ ${a.p.los.join(',')} · dây ${esc(a.p.wire)} · khoảng cột ${fm(a.p.len,1)} m<br>`}Vị trí đo: ${la.toFixed(6)}, ${lo.toFixed(6)} · sai số ±${fm(acc)} m · ${cnt} lần đo</div>${warn}
    <div class=small style="margin-top:6px"><b>5 cột 0,4kV gần nhất</b></div><table class=t><tr><th>Cột</th><th>TBA</th><th>Cách (m)</th><th></th></tr>${P.map(x=>`<tr><td><b>${esc(x.p.name)}</b></td><td>${esc(x.st.ten)}</td><td class=r>${fm(x.d,1)}</td><td><button class=sm onclick="zoomPole('${x.st.id}','${x.p.name}')">Xem</button></td></tr>`).join('')}</table>
    ${(()=>{ if(!MV) return ''; const t=mvNearest(la,lo); if(!t) return ''; const p=MV.p[t.k]; L.polyline([[la,lo],[p[1],p[2]]],{color:mvColor(p[3]),weight:2,dashArray:'2 6'}).addTo(whereLay); return `<div class=small style="margin-top:4px">⚡ Cột trung thế gần nhất: <b>${esc(p[0])}</b> (${esc(p[3])}) cách ${fm(t.d,1)} m <button class=sm onclick="zoomMV(${t.k})">Xem</button><button class=sm onclick="gpsAssignMV(${t.k})">📍 Gán vị trí cho cột này</button></div>`; })()}
-   <div class=pbtn><button onclick="gpsAssign('${a.st.id}','${a.p.name}')">📍 Gán vị trí này cho cột ${esc(a.p.name)}</button><button onclick="whereMark('${esc(a.st.ten)}','${a.p.name}',${a.d.toFixed(1)})">🚩 Ghi chú tại đây</button><button onclick="whereClear()">✕ Ẩn</button></div>`;
+   <div class=pbtn><button onclick="gpsAssign('${a.st.id}','${a.p.name}')">📍 Đo GPS & dời cột ${esc(a.p.name)} về đây</button><button onclick="whereMark('${esc(a.st.ten)}','${a.p.name}',${a.d.toFixed(1)})">🚩 Ghi chú tại đây</button><button onclick="whereClear()">✕ Ẩn</button></div>`;
   { const tg=(tN&&tN.d<a.d)?[MV.p[tN.k][1],MV.p[tN.k][2]]:[a.p.lat,a.p.lon]; map.fitBounds(L.latLngBounds([[la,lo],tg]).pad(1.5),{maxZoom:20}); }
   try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}
 }
@@ -1292,7 +1357,7 @@ function clearTracks(){ if(confirm('Xoá toàn bộ vết di chuyển đã lưu?
 let unlockedUntil=0;
 async function pwHash(pw){ const t='LD04|'+pw; try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }catch(e){ let h=2166136261; for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;} return 'f'+h.toString(16); } }
 function isUnlocked(){ return Date.now()<unlockedUntil; }
-function lockUI(){ const b=$('#btnLock'); if(!b) return; const u=isUnlocked(); b.textContent=u?'🔓 Đang mở sửa · Khoá':'🔒 Sửa dữ liệu'; b.classList.toggle('unl',u); }
+function lockUI(){ const b=$('#btnLock'); if(!b) return; const u=isUnlocked(); const sm=innerWidth<700; b.textContent=u?(sm?'🔓 Khoá':'🔓 Đang mở sửa · Khoá'):(sm?'🔒 Sửa':'🔒 Sửa dữ liệu'); b.classList.toggle('unl',u); }
 setInterval(lockUI,30000);
 async function setPassword(first){
   const p1=await askPw(first?'Tạo mật khẩu sửa dữ liệu (ít nhất 4 ký tự)':'Mật khẩu mới (ít nhất 4 ký tự)'); if(p1==null) return false; if(p1.length<4){alert('Mật khẩu quá ngắn.');return false;}
@@ -1313,12 +1378,6 @@ function formDlg(title,fields,onSave){ const m=$('#modal');
    <div class=row style="justify-content:flex-end;margin-top:10px"><button class=g id=fdNo>Huỷ</button><button id=fdOk>💾 Lưu</button></div></div>`; m.style.display='flex';
   $('#fdNo').onclick=()=>{m.style.display='none';}; $('#fdOk').onclick=()=>{ const v={}; fields.forEach(f=>v[f.k]=$('#fd_'+f.k).value.trim()); if(onSave(v)!==false){ m.style.display='none'; } }; }
 
-async function gpsAssign(id,nm){ const st=getSt(id),p=st.byName[nm]; if(!window._gps) return alert('Chưa có vị trí GPS – bấm "▶ Bắt đầu theo dõi" hoặc "📍 Tôi đang ở cột nào?" và đứng tại chân cột.');
-  if(!(await requireEdit())) return;
-  if(_gps.acc>10&&!confirm(`Sai số GPS hiện ±${Math.round(_gps.acc)} m (lớn). Vẫn gán?`)) return;
-  const d=hav(p.lat,p.lon,_gps.la,_gps.lo); if(!confirm(`Gán toạ độ cột ${nm} (TBA ${st.ten}) = vị trí hiện tại?\nDịch chuyển ${fm(d,1)} m so với toạ độ cũ.`)) return;
-  logHis(st,nm,'Toạ độ',`${p.lat},${p.lon}`,`${_gps.la.toFixed(7)},${_gps.lo.toFixed(7)} (GPS ±${Math.round(_gps.acc)}m)`); p.lat=+_gps.la.toFixed(7); p.lon=+_gps.lo.toFixed(7);
-  afterEdit(st); toast('Đã cập nhật toạ độ cột '+nm); }
 async function editPole(id,nm){ const st=getSt(id),p=st.byName[nm]; if(!(await requireEdit())) return;
   formDlg(`Sửa cột ${nm} – TBA ${st.ten}`,[{k:'name',label:'Số cột',v:p.name},{k:'wire',label:'Loại dây',v:p.wire,list:DB.wires.map(w=>w[0])},{k:'lat',label:'Vĩ độ',v:p.lat,type:'number'},{k:'lon',label:'Kinh độ',v:p.lon,type:'number'}],v=>{
     const nn=v.name.replace(/\s+/g,''); if(!nn) return alert('Số cột không được trống'),false; if(nn!==p.name&&st.byName[nn]) return alert('Số cột đã tồn tại trong TBA'),false;
@@ -1333,8 +1392,6 @@ async function editTBA(id){ const st=getSt(id||curTBA); if(!st) return; if(!(awa
     [['ten','Tên TBA'],['ma','Mã trạm'],['xa','Xã']].forEach(([k,l])=>{ if((st[k]||'')!==v[k]){ logHis(st,'',l,st[k]||'',v[k]); st[k]=v[k]; } });
     if(la!==st.lat||lo!==st.lon){ logHis(st,'TBA','Toạ độ TBA',`${st.lat},${st.lon}`,`${la},${lo}`); st.lat=la; st.lon=lo; }
     st.warn=st.warn.filter(w=>!/MA_TRAM/.test(w)||!st.ma); afterEdit(st); map.closePopup(); renderTong(); if($('#p_tba').style.display!=='none') renderTBA(); toast('Đã lưu TBA '+st.ten); }); }
-async function gpsAssignTBA(id){ const st=getSt(id); if(!window._gps) return alert('Chưa có vị trí GPS.'); if(!(await requireEdit())) return;
-  if(!confirm(`Gán toạ độ TBA ${st.ten} = vị trí hiện tại (±${Math.round(_gps.acc)} m)?`)) return; logHis(st,'TBA','Toạ độ TBA',`${st.lat},${st.lon}`,`${_gps.la.toFixed(7)},${_gps.lo.toFixed(7)} (GPS)`); st.lat=+_gps.la.toFixed(7); st.lon=+_gps.lo.toFixed(7); afterEdit(st); toast('Đã cập nhật toạ độ TBA'); }
 function afterEdit(st){ buildTopo(st); reindex(); saveDB(); if(mapDrawn) drawMap(); if(MV){ matchPT(); linkTBA(); drawLinks(); drawKH(); } }
 
 /* ---------- TBA & lộ ---------- */
@@ -1468,15 +1525,15 @@ function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createOb
 function saveHTML(){ // nhúng dữ liệu hiện tại vào file
   const strip=DB.stations.map(st=>({ma:st.ma,ten:st.ten,file:st.file,tlat:st.lat,tlon:st.lon,xa:st.xa,rows:st.poles.flatMap(p=>(p.malo.length?p.malo:['']).map(ml=>[ml,p.name,p.lat,p.lon,p.wire]))}));
   let html=TPL; const s=html.indexOf('/*EMBED_START*/'),e=html.indexOf('/*EMBED_END*/');
-  html=html.slice(0,s)+'/*EMBED_START*/const EMBED='+JSON.stringify({stations:strip,wires:DB.wires,marks:DB.marks||[],tl:DB.tl||[],mv:MV?{v:MV.v,p:MV.p,s:MV.s}:(EMBED.mv||null),pw:DB.pw||'',pmisTBA:EMBED.pmisTBA||[]})+';'+html.slice(e);
+  html=html.slice(0,s)+'/*EMBED_START*/const EMBED='+JSON.stringify({stations:strip,wires:DB.wires,marks:DB.marks||[],tl:DB.tl||[],mv:MV?{v:MV.v,p:MV.p,s:MV.s}:(EMBED.mv||null),his:HIS.slice(-5000),pw:DB.pw||'',pmisTBA:EMBED.pmisTBA||[]})+';'+html.slice(e);
   dl(new Blob([html],{type:'text/html'}),'index.html'); }
 
 /* ---------- start ---------- */
 window.addEventListener('load',()=>{
   loadDB(); if(!DB.marks&&EMBED.marks) DB.marks=EMBED.marks; initMV(); initPT(); initMap(); drawMarks(); drawTL(); drawMV(); drawKH(); map.on('zoomend',updMV);
-  $$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t)); showTab('tong');
+  $$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t)); showTab('map');
   try{ if(localStorage.getItem(LS_KEY+'_side')==='0') sidePanel(false); }catch(e){}
-  lockUI();
+  lockUI(); updUndo();
   $('#selTBA').onchange=e=>{curTBA=e.target.value;$('#selLo').value='';renderTBA();}; $('#selLo').onchange=renderTBA; $('#fCot').oninput=renderTBA; $('#fTong').oninput=renderTong; $('#fXa').onchange=renderTong; $('#tlXa').onchange=renderTL;
   $('#limLen').onchange=()=>{mapDrawn=false; renderTong();}; $('#colorBy').onchange=e=>{colorBy=e.target.value; drawMap();};
   $('#chkPole').onchange=e=>{e.target.checked?map.addLayer(layPole):map.removeLayer(layPole);};
