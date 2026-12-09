@@ -741,7 +741,7 @@ details summary{cursor:pointer;color:var(--b);margin:6px 0}
    <div class=row><button class=sm onclick="exportTrack('gpx')">Xuất GPX</button><button class=sm onclick="exportTrack('xlsx')">Xuất Excel vết + điểm</button><button class=sm onclick="clearTracks()">Xoá vết</button></div>
    <div class=small>Chú thích: nét đứt = cột đi chung nhiều lộ · đỏ đậm = khoảng cột dài · chấm vàng = cột cần kiểm tra. Bấm vào cột để chỉ đường, gán toạ độ GPS, sửa.</div>
   </details>
-  <div class=small style="text-align:right;color:#888;margin-top:6px">Phiên bản: <b id=verTag>08/12/2026 21:30</b></div>
+  <div class=small style="text-align:right;color:#888;margin-top:6px">Phiên bản: <b id=verTag>09/12/2026 08:09</b></div>
  </div></div></section>
 
 <section class=pane id=p_tba style="display:none"><div class=row><select id=selTBA></select><select id=selLo></select><input type=text id=fCot placeholder="Lọc số cột"><button class=g onclick="zoomTBA(curTBA)">🗺️ Xem bản đồ</button><button class=g onclick="exportOne()">⬇ Xuất Excel TBA</button><button class=g onclick="editTBA()">✏️ Sửa TBA</button><button class=sm onclick="delTBA()">Xoá TBA</button></div><div id=tbaBody></div></section>
@@ -919,8 +919,9 @@ function buildTopo(st){
     }
     p.parent=par;
   }
+  const ov=(DB.par04||{})[stKey(st)]; if(ov) for(const nm in ov){ const p=byName[nm]; if(!p) continue; const v=ov[nm]; if(v==='') { p.parent=null; p.err=null; } else if(v==='TBA'||byName[v]){ p.parent=v; p.err=null; p.man=1; } }
   for(const p of st.poles){ let q=p,seen=new Set(); while(q&&q.parent&&q.parent!=='TBA'){ if(seen.has(q.name)){p.parent='TBA';p.err='Vòng lặp số cột';break;} seen.add(q.name); q=byName[q.parent]; } }
-  st.poles.forEach(p=>{ const q=p.parent==='TBA'?{lat:st.lat,lon:st.lon}:byName[p.parent]; if(p.parent!=='TBA'&&byName[p.parent]) byName[p.parent].ch.push(p.name);
+  st.poles.forEach(p=>{ const q=p.parent==='TBA'?{lat:st.lat,lon:st.lon}:p.parent?byName[p.parent]:null; if(p.parent&&p.parent!=='TBA'&&byName[p.parent]) byName[p.parent].ch.push(p.name);
     p.len=(q&&q.lat!=null&&p.lat!=null)?hav(p.lat,p.lon,q.lat,q.lon):null; });
   st.byName=byName; st.lolist=[...new Set(st.poles.flatMap(p=>p.los))].filter(Boolean).sort((a,b)=>a-b);
 }
@@ -1036,7 +1037,7 @@ function drawLinks(){ if(!layMV) return; if(layMV._lk) layMV.removeLayer(layMV._
   DB.stations.forEach(st=>{ const l=MV.links&&MV.links[st.id]; if(!l) return; const q=srcLL(l);
     L.polyline([q.ll,[st.lat,st.lon]],{color:q.col,weight:3,dashArray:(l.how==='tên'||l.how==='PMIS'||l.how==='tay')?null:'5 5',opacity:.95}).bindTooltip(`⚡ ${esc(q.name)} → TBA ${esc(st.ten)} · ${fm(l.d,0)} m · nối theo ${l.how==='PMIS'?'lộ cấp điện PMIS':l.how==='tên'?'tên nhánh':l.how==='tay'?'chỉ định tay':'khoảng cách'} – bấm để đổi`,{sticky:true}).on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} if(srcFor||joinFrom!=null) return pickAt(e.latlng); linkLinePop(e.latlng,'st',st.id); }).addTo(g); });
   layMV._lk=g; layMV.addLayer(g); ptsFront(); }
-function ptsFront(){ if(layMV&&layMV._pts&&layMV.hasLayer(layMV._pts)) layMV._pts.eachLayer(l=>l.bringToFront&&l.bringToFront()); }
+function ptsFront(){ if(map&&map.hasLayer(layPole)) layPole.eachLayer(l=>l.bringToFront&&l.bringToFront()); if(layMV&&layMV._pts&&layMV.hasLayer(layMV._pts)) layMV._pts.eachLayer(l=>l.bringToFront&&l.bringToFront()); }
 const ptKey=r=>'PT:'+r[PT_TEN]+'|'+r[PT_MA];
 function tbaRef(code){ // 'PT:..' hoặc stKey → {la,lo,name}
   if(code.startsWith('PT:')){ const r=PT.find(x=>ptKey(x)===code); if(!r) return null; if(r.st){ const st=getSt(r.st); return st&&st.lat!=null?{la:st.lat,lo:st.lon,name:'TBA '+st.ten}:null; } return {la:r[PT_LA],lo:r[PT_LO],name:'TBA '+String(r[PT_TEN]).replace(/^TBA\s+/i,'')}; }
@@ -1050,8 +1051,15 @@ function srcObj(kind,id){ if(kind==='st'){ const st=getSt(id); return {key:stKey
 async function srcStart(kind,id){ if(!(await requireEdit())) return; srcFor={kind,id}; joinFrom=null; map.closePopup(); pickUI('🔌 Chọn điểm đấu cho TBA <b>'+esc(srcObj(kind,id).ten)+'</b>: chạm vào cột trung thế hoặc TBA'); }
 function pickUI(msg){ toolBar(`<span>${msg}</span><button onclick="pickCancel()">✕ Huỷ</button>`); $('#map').classList.add('toolOn'); }
 function pickEnd(){ toolBar(null); $('#map').classList.remove('toolOn'); }
-function pickCancel(){ joinFrom=null; srcFor=null; pickEnd(); toast('Đã huỷ'); }
+function pickCancel(){ joinFrom=null; srcFor=null; par04=null; pickEnd(); toast('Đã huỷ'); }
 function pickAt(ll){ const now=Date.now(); if(now-(window._pk||0)<400) return; window._pk=now;
+  if(par04){ const f=par04; const st=getSt(f.id); const P0=map.latLngToContainerPoint(ll); let b=null,bd=32;
+    st.poles.forEach(q=>{ if(q.lat==null||q.name===f.nm) return; const d=P0.distanceTo(map.latLngToContainerPoint([q.lat,q.lon])); if(d<bd){bd=d;b=q.name;} });
+    if(st.lat!=null){ const d=P0.distanceTo(map.latLngToContainerPoint([st.lat,st.lon])); if(d<bd){bd=d;b='TBA';} }
+    if(!b) return toast('Chưa chạm trúng cột hạ thế hoặc TBA '+st.ten+' – chạm lại, hoặc bấm ✕ Huỷ');
+    let q=b; while(q&&q!=='TBA'){ if(q===f.nm) return toast('Không nối được: '+b+' đang nằm sau cột '+f.nm+' (sẽ tạo vòng lặp)'); q=st.byName[q]?.parent; }
+    par04=null; pickEnd(); const p=st.byName[f.nm]; const d=b==='TBA'?hav(p.lat,p.lon,st.lat,st.lon):hav(p.lat,p.lon,st.byName[b].lat,st.byName[b].lon);
+    if(!confirm(`Cột ${f.nm} nối từ ${b==='TBA'?'TBA '+st.ten:'cột '+b} (${fm(d,0)} m)?`)) return; return par04Set(f.id,f.nm,b,'Đã nối '+f.nm+' từ '+b); }
   const P=map.latLngToContainerPoint(ll); let best=null,bd=32; const me=srcFor?srcObj(srcFor.kind,srcFor.id).key:null;
   const tryp=(la,lo,o)=>{ if(la==null) return; const d=P.distanceTo(map.latLngToContainerPoint([la,lo])); if(d<bd){bd=d;best=o;} };
   MV.p.forEach((p,k)=>{ if(k!==joinFrom) tryp(p[1],p[2],{mv:k}); });
@@ -1151,7 +1159,7 @@ async function mvDelTB(ti){ if(!(await requireEdit())) return; const t=MV.tb[ti]
 function mvJoinTo(k){ const a=joinFrom; joinFrom=null; if(a==null||a===k) return; if(MV.s.some(s=>(s[0]===a&&s[1]===k)||(s[0]===k&&s[1]===a))) return toast('Hai cột đã nối sẵn');
   const d=hav(MV.p[a][1],MV.p[a][2],MV.p[k][1],MV.p[k][2]); if(!confirm(`Nối ${MV.p[a][0]} → ${MV.p[k][0]} (${fm(d,0)} m)?`)) return;
   MV.s.push([a,k,Math.round(d*10)/10,3]); mvOldLinks(a,MV.s.length-1); logHis({ten:'Trung thế '+MV.p[k][3],ma:''},MV.p[a][0],'Nối khoảng','','→ '+MV.p[k][0]); mvAfter(k); }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(joinFrom!=null||srcFor)) pickCancel(); if(e.key==='Escape'&&(TOOL||DRAW)) toolEnd(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(joinFrom!=null||srcFor||par04)) pickCancel(); if(e.key==='Escape'&&(TOOL||DRAW)) toolEnd(); });
 async function mvDelPole(k){ if(!(await requireEdit())) return; const p=MV.p[k]; const ns=MV.s.filter(s=>s[0]===k||s[1]===k);
   if(!confirm(`Xoá cột trung thế ${p[0]}? Các khoảng nối với cột này sẽ được nối thẳng lại.`)) return;
   const nb=ns.map(s=>s[0]===k?s[1]:s[0]); MV.s=MV.s.filter(s=>s[0]!==k&&s[1]!==k); MV.tb=(MV.tb||[]).filter(t=>t[0]!==k);
@@ -1159,7 +1167,14 @@ async function mvDelPole(k){ if(!(await requireEdit())) return; const p=MV.p[k];
   p[1]=p[2]=null; p[0]=p[0]+' (đã xoá)'; MV.p[k]=p; logHis({ten:'Trung thế '+p[3],ma:''},p[0],'Xoá cột','',''); MV.p[k]._del=1; mvAfter(nb[0]??0); }
 // 0,4kV: chèn cột giữa khoảng (đặt tên x.nA → phần mềm tự xếp vào sau x.n)
 function spanPopup04(id,nm,ll){ const st=getSt(id),p=st.byName[nm]; const q=p.parent;
-  L.popup().setLatLng(ll).setContent(`<b>Khoảng cột 0,4kV</b> – TBA ${esc(st.ten)}<br>${esc(q)} → ${esc(nm)}<br>Dài <b>${fm(p.len,1)} m</b> · dây ${esc(p.wire)}<div class=pbtn><button onclick="ins04('${id}','${nm}',${ll.lat},${ll.lng})">➕ Chèn cột tại điểm bấm</button><button onclick="ins04GPS('${id}','${nm}')">➕ Chèn cột tại vị trí GPS</button></div>`).openOn(map); }
+  L.popup().setLatLng(ll).setContent(`<b>Khoảng cột 0,4kV</b> – TBA ${esc(st.ten)}<br>${esc(q)} → ${esc(nm)}<br>Dài <b>${fm(p.len,1)} m</b> · dây ${esc(p.wire)}<div class=pbtn><button onclick="ins04('${id}','${nm}',${ll.lat},${ll.lng})">➕ Chèn cột tại điểm bấm</button><button onclick="ins04GPS('${id}','${nm}')">➕ Chèn cột tại vị trí GPS</button><button onclick="par04Start('${id}','${nm}')">🔗 Đổi điểm nối của ${esc(nm)}</button><button onclick="par04Cut('${id}','${nm}')">✂ Xoá khoảng này</button></div>`).openOn(map); }
+// ---- Đổi cột nối trước (hạ thế) ----
+let par04=null;
+async function par04Start(id,nm){ if(!(await requireEdit())) return; srcFor=null; joinFrom=null; par04={id,nm}; map.closePopup(); pickUI('🔗 Cột <b>'+esc(nm)+'</b>: chạm vào cột hạ thế (cùng TBA) hoặc TBA mà cột này nối tới'); }
+function par04Set(id,nm,v,how){ const st=getSt(id); const key=stKey(st); DB.par04=DB.par04||{}; DB.par04[key]=DB.par04[key]||{}; const old=st.byName[nm]?st.byName[nm].parent:'';
+  if(v==null) delete DB.par04[key][nm]; else DB.par04[key][nm]=v; logHis(st,nm,'Cột nối trước',old==null?'(không nối)':old,v==null?'(theo số cột)':v===''?'(bỏ khoảng)':v); afterEdit(st); toast(how); }
+async function par04Cut(id,nm){ if(!(await requireEdit())) return; const p=getSt(id).byName[nm]; if(!confirm(`Xoá khoảng ${p.parent} → ${nm}? (cột ${nm} sẽ không nối với cột nào)`)) return; map.closePopup(); par04Set(id,nm,'','Đã xoá khoảng '+p.parent+' → '+nm); }
+async function par04Auto(id,nm){ if(!(await requireEdit())) return; map.closePopup(); par04Set(id,nm,null,'Đã cho '+nm+' nối lại theo số cột'); }
 async function ins04(id,nm,la,lo){ if(!(await requireEdit())) return; const st=getSt(id),p=st.byName[nm]; const par=p.parent;
   let sug; if(par==='TBA'){ sug=nm.replace(/(\d+)$/,m=>m)+'A'; } else { sug=par+'A'; let c='A'; while(st.byName[par+c]) c=String.fromCharCode(c.charCodeAt(0)+1); sug=par+c; }
   const nn=prompt(`Số cột mới chèn giữa ${par} và ${nm}.\nGợi ý "${sug}": cột có chữ A/B sau số được tự xếp ngay sau cột ${par}.`,sug); if(!nn) return; const n2=nn.replace(/\s+/g,'');
@@ -1282,7 +1297,7 @@ async function onToolTap2(ll,hit){
     if(kind==='04'){ if(o.mv!=null) return toast('Đó là cột trung thế – chọn cột hạ thế hoặc TBA'); return drawStart('04',o.tba?{id:o.tba,nm:'TBA'}:o.p04); }
     if(o.mv==null) return toast('Chọn một cột trung thế để bắt đầu'); return drawStart('mv',o.mv); }
 }
-function mapTap(e){ if(srcFor||joinFrom!=null) return pickAt(e.latlng); if(!TOOL&&!DRAW) return; if(Date.now()-(window._tt||0)<400) return; onToolTap(e.latlng,nearestObj(e.latlng,DRAW?DRAW.kind:(TOOL==='draw04'?'04':TOOL==='drawmv'?'mv':null))); }
+function mapTap(e){ if(srcFor||joinFrom!=null||par04) return pickAt(e.latlng); if(!TOOL&&!DRAW) return; if(Date.now()-(window._tt||0)<400) return; onToolTap(e.latlng,nearestObj(e.latlng,DRAW?DRAW.kind:(TOOL==='draw04'?'04':TOOL==='drawmv'?'mv':null))); }
 // ----- Vẽ dãy cột mới -----
 function nextNames04(st,startNm){ // trả về hàm sinh tên cột mới
   if(startNm==='TBA'){ const L1=Math.max(0,...st.lolist)+1; let i=0; return ()=>`${L1}.${++i}`; }
@@ -1426,19 +1441,24 @@ function drawMap(){
       const col=colorBy==='lo'?LO_COLORS[(p.lo-1+12)%12]:wireColor(p.wire);
       const long=p.len>LIM;
       const ln=L.polyline([[q.lat,q.lon],[p.lat,p.lon]],{color:p.plan?'#ff9100':(long?'#ff0000':col),weight:long&&!p.plan?5:3,dashArray:p.plan?'8 5':(p.err?'6 6':(p.los.length>1?'2 4':null)),opacity:.95});
-      ln.on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} spanPopup04(st.id,p.name,e.latlng); }); ln.bindTooltip(`TBA ${esc(st.ten)} · ${esc(q.name||'TBA')} → ${esc(p.name)}<br>${esc(p.wire)} · ${fm(p.len,1)} m${long?' ⚠ dài':''}`,{sticky:true});
+      ln.on('click',e=>{ if(TOOL||DRAW){ window._tt=Date.now(); return onToolTap(e.latlng,null);} if(srcFor||joinFrom!=null||par04) return pickAt(e.latlng);
+        const P=map.latLngToContainerPoint(e.latlng), dp=P.distanceTo(map.latLngToContainerPoint([p.lat,p.lon])), dq=P.distanceTo(map.latLngToContainerPoint([q.lat,q.lon]));
+        if(Math.min(dp,dq)<14){ if(dp<=dq) return popPole(st,p); return p.parent==='TBA'?popTBA(st):popPole(st,q); }
+        spanPopup04(st.id,p.name,e.latlng); }); ln.bindTooltip(`TBA ${esc(st.ten)} · ${esc(q.name||'TBA')} → ${esc(p.name)}<br>${esc(p.wire)} · ${fm(p.len,1)} m${long?' ⚠ dài':''}`,{sticky:true});
       layLine.addLayer(ln);
+    });
+    st.poles.forEach(p=>{ if(p.lat==null) return; const col=colorBy==='lo'?LO_COLORS[(p.lo-1+12)%12]:wireColor(p.wire);
       const cm=L.circleMarker([p.lat,p.lon],p.plan?{radius:5,color:'#ff9100',weight:2,fillColor:'#fff',fillOpacity:1}:{radius:4,color:'#222',weight:1,fillColor:p.err?'#ff0':(col),fillOpacity:1});
-      cm.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{p04:{id:st.id,nm:p.name}}); } popPole(st,p,cm); }); p._m=cm; layPole.addLayer(cm);
+      cm.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{p04:{id:st.id,nm:p.name}}); } if(srcFor||joinFrom!=null||par04) return pickAt(e.latlng); popPole(st,p,cm); }); p._m=cm; layPole.addLayer(cm);
     });
     if(st.lat!=null){ const mk=L.marker([st.lat,st.lon],{icon:L.divIcon({className:'tbaIc',html:`<div class="tbaBox${st.plan?' plan':''}" title="TBA ${esc(st.ten)}">▲</div><div class=tbaLbl>${esc(st.ten)}</div>`,iconSize:[22,22],iconAnchor:[11,11]})});
-      mk.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{tba:st.id}); } if(srcFor||joinFrom!=null) return pickAt(e.latlng); popTBA(st,mk); }); layTBA.addLayer(mk); }
+      mk.on('click',e=>{ if(DRAW||TOOL){ window._tt=Date.now(); return onToolTap(e.latlng,{tba:st.id}); } if(srcFor||joinFrom!=null||par04) return pickAt(e.latlng); popTBA(st,mk); }); layTBA.addLayer(mk); }
   });
-  updVis();
+  updVis(); ptsFront();
 }
 function updVis(){
   if(!map) return; const z=map.getZoom();
-  if(z<14){ if(map.hasLayer(layPole)) map.removeLayer(layPole);} else if(!map.hasLayer(layPole)&&$('#chkPole').checked) map.addLayer(layPole);
+  if(z<14){ if(map.hasLayer(layPole)) map.removeLayer(layPole);} else if(!map.hasLayer(layPole)&&$('#chkPole').checked){ map.addLayer(layPole); setTimeout(ptsFront,0); }
   layLbl.clearLayers(); const lz=+($('#lblZ')?.value||17); const on=$('#chkLbl')?$('#chkLbl').checked:true;
   if(on&&z>=lz){ const b=map.getBounds().pad(0.1); let n=0;
     DB.stations.forEach(st=>st.poles.forEach(p=>{ if(n<2500&&p.lat!=null&&b.contains([p.lat,p.lon])){ n++; layLbl.addLayer(L.marker([p.lat,p.lon],{interactive:false,icon:L.divIcon({className:'lbl',html:esc(p.name),iconSize:[70,14],iconAnchor:[-6,7]})})); } }));
@@ -1453,7 +1473,7 @@ function popPole(st,p,m){
   const h=`<b>Cột ${esc(p.name)}</b>${p.plan?' <span style="color:#e65100">(dự kiến)</span>':''} – TBA ${esc(st.ten)} (${esc(st.xa)})<br>Lộ: ${p.los.join(', ')}${p.los.length>1?' (cột đi chung)':''}<br>Dây: ${esc(p.wire)}<br>Cột trước: ${esc(q)} · khoảng cột <b>${fm(p.len,1)} m</b><br>Nhánh sau: ${p.ch.length?esc(p.ch.join(', ')):'–'}<br>${p.err?`<span class=bad>⚠ ${esc(p.err)}</span><br>`:''}Toạ độ: ${p.lat?.toFixed(6)}, ${p.lon?.toFixed(6)}
   <div class=pbtn><a target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}">🧭 Chỉ đường</a>
 
-  <button onclick="gpsAssign('${st.id}','${p.name}')">📍 Đo GPS & dời cột</button><button onclick="dragMove('04',{id:'${st.id}',nm:'${p.name}'})">✋ Kéo để dời</button><button onclick="editPole('${st.id}','${p.name}')">✏️ Sửa</button><button onclick="drawStart('04',{id:'${st.id}',nm:'${p.name}'})">〰 Vẽ dãy cột mới từ đây</button><button onclick="del04('${st.id}','${p.name}')">🗑 Xoá cột</button><button onclick="selStart();selToggle({p04:{id:'${st.id}',nm:'${p.name}'}})">☑ Chọn để xuất toạ độ</button></div>`;
+  <button onclick="gpsAssign('${st.id}','${p.name}')">📍 Đo GPS & dời cột</button><button onclick="dragMove('04',{id:'${st.id}',nm:'${p.name}'})">✋ Kéo để dời</button><button onclick="editPole('${st.id}','${p.name}')">✏️ Sửa</button><button onclick="drawStart('04',{id:'${st.id}',nm:'${p.name}'})">〰 Vẽ dãy cột mới từ đây</button><button onclick="par04Start('${st.id}','${p.name}')">🔗 Đổi cột nối trước</button>${((DB.par04||{})[stKey(st)]||{})[p.name]!=null?`<button onclick="par04Auto('${st.id}','${p.name}')">↺ Nối lại theo số cột</button>`:''}<button onclick="del04('${st.id}','${p.name}')">🗑 Xoá cột</button><button onclick="selStart();selToggle({p04:{id:'${st.id}',nm:'${p.name}'}})">☑ Chọn để xuất toạ độ</button></div>`;
   L.popup().setLatLng([p.lat,p.lon]).setContent(h).openOn(map);
 }
 function popTBA(st,m){ const s=stats(st);
